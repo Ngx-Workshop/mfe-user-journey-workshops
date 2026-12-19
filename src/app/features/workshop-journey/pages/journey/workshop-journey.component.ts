@@ -11,6 +11,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { WorkshopCatalogComponent } from '../../components/workshop-catalog.component';
 import { WorkshopHeroComponent } from '../../components/workshop-hero.component';
 import { JourneyViewModel } from './journey.view-model';
@@ -22,6 +23,7 @@ import { WorkshopReaderComponent } from '../../components/workshop-reader.compon
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
+    NgxButton,
     MatProgressBarModule,
     WorkshopReaderComponent,
     WorkshopHeroComponent,
@@ -36,6 +38,9 @@ import { WorkshopReaderComponent } from '../../components/workshop-reader.compon
       <span>Workshops</span
       ><button
         mat-button
+        ngxButton
+        motion="none"
+        surface="outline"
         (click)="vm.refresh()"
         [disabled]="vm.busy() || vm.loading()"
       >
@@ -59,6 +64,9 @@ import { WorkshopReaderComponent } from '../../components/workshop-reader.compon
           <p>{{ vm.error() }}</p>
           <button
             mat-button
+            ngxButton
+            motion="none"
+            surface="outline"
             (click)="vm.refresh()"
             [disabled]="vm.busy()"
           >
@@ -102,6 +110,8 @@ import { WorkshopReaderComponent } from '../../components/workshop-reader.compon
           </fieldset>
           <button
             mat-flat-button
+            ngxButton
+            motion="none"
             type="submit"
             [disabled]="!vm.answer.value || vm.busy()"
           >
@@ -158,7 +168,7 @@ import { WorkshopReaderComponent } from '../../components/workshop-reader.compon
         display: block;
         min-width: 0;
         width: 100%;
-        font-family: 'Roboto', sans-serif;
+        font-family: var(--ngx-font-body);
         color: var(--ink);
         --ink: var(--mat-sys-on-surface);
         --muted: var(--mat-sys-on-surface-variant);

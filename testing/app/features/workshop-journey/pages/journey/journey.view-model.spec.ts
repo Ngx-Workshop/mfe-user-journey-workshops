@@ -117,16 +117,15 @@ describe('Workshop activity continuity', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       lab.pathname + lab.search
     );
-    const modifiedClick = new MouseEvent('click', {
-      cancelable: true,
-      ctrlKey: true,
-    });
-    vm.activity({
-      url: lab.pathname + lab.search,
-      event: modifiedClick,
-    });
-    expect(modifiedClick.defaultPrevented).toBeFalse();
-    expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+    for (const modifier of [
+      { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+      { altKey: true }, { button: 1 },
+    ]) {
+      const modifiedClick = new MouseEvent('click', { cancelable: true, ...modifier });
+      vm.activity({ url: lab.pathname + lab.search, event: modifiedClick });
+      expect(modifiedClick.defaultPrevented).toBeFalse();
+      expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+    }
     params.next(convertToParamMap({ workshop: 'unavailable' }));
     expect(vm.selectedId()).toBeNull();
     expect(vm.message()).toContain('unavailable');

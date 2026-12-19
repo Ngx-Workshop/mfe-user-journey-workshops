@@ -8,6 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { NgxButton, NgxPanel } from '@tmdjr/ngx-workshop-design-system';
 import {
   NgxEditorJs2Component,
   NgxEditorJsBlock,
@@ -23,10 +24,12 @@ import { Workshop } from '../models/workshop.models';
     MatButtonModule,
     NgxEditorJs2Component,
     WorkshopOutlineComponent,
+    NgxPanel,
+    NgxButton,
   ],
   template: `
     <section class="reader" aria-label="Active workshop">
-      <button mat-button (click)="exit.emit()" [disabled]="busy()">
+      <button mat-button ngxButton motion="none" surface="outline" (click)="exit.emit()" [disabled]="busy()">
         Back to workshops
       </button>
       <p class="reader__level">Level {{ workshop().level }}</p>
@@ -56,13 +59,17 @@ import { Workshop } from '../models/workshop.models';
           }
           @if (error()) {
             <p role="alert">{{ error() }}</p>
-            <button mat-button (click)="read.emit(pageId())">
+            <button mat-button ngxButton motion="none" surface="outline" (click)="read.emit(pageId())">
               Retry lesson
             </button>
           }
           @if (blocks(); as lessonBlocks) {
-            <article
+            <ngx-panel
               class="reader__content"
+              heading="Lesson content"
+              eyebrow=""
+              background="solid"
+              role="article"
               aria-label="Lesson content"
             >
               <p class="reader__notice">
@@ -72,7 +79,7 @@ import { Workshop } from '../models/workshop.models';
                 [blocks]="lessonBlocks"
                 [requestBlocks]="null"
               />
-            </article>
+            </ngx-panel>
           }
           @if (current()) {
             <div
@@ -81,6 +88,9 @@ import { Workshop } from '../models/workshop.models';
             >
               <button
                 mat-button
+                ngxButton
+                motion="none"
+                surface="outline"
                 [disabled]="busy() || pageIndex() <= 0"
                 (click)="move(-1)"
               >
@@ -90,6 +100,8 @@ import { Workshop } from '../models/workshop.models';
                 @if (entry.kind === 'PAGE') {
                   <button
                     mat-flat-button
+                    ngxButton
+                    motion="none"
                     [disabled]="
                       busy() ||
                       loading() ||
@@ -105,6 +117,8 @@ import { Workshop } from '../models/workshop.models';
                 ) {
                   <button
                     mat-flat-button
+                    ngxButton
+                    motion="none"
                     [disabled]="busy()"
                     (click)="assess.emit(entry.resourceId!)"
                   >
@@ -114,12 +128,14 @@ import { Workshop } from '../models/workshop.models';
                   @if (
                     busy() || loading() || error() || visitError()
                   ) {
-                    <button mat-flat-button disabled>
+                    <button mat-flat-button ngxButton motion="none" disabled>
                       Continue: {{ entry.name }}
                     </button>
                   } @else {
                     <a
                       mat-flat-button
+                      ngxButton
+                      motion="none"
                       [href]="href"
                       (click)="
                         activity.emit({ url: href, event: $event })
@@ -131,6 +147,8 @@ import { Workshop } from '../models/workshop.models';
               } @else {
                 <button
                   mat-flat-button
+                  ngxButton
+                  motion="none"
                   [disabled]="busy()"
                   (click)="exit.emit()"
                 >
@@ -180,6 +198,9 @@ import { Workshop } from '../models/workshop.models';
               <p role="alert">{{ visitError() }}</p>
               <button
                 mat-button
+                ngxButton
+                motion="none"
+                surface="outline"
                 (click)="seen.emit(pageId())"
                 [disabled]="visitPending()"
               >
@@ -223,12 +244,8 @@ import { Workshop } from '../models/workshop.models';
         min-width: 0;
       }
       .reader__content {
-        padding: clamp(16px, 3vw, 28px);
         margin-block: 24px;
         min-width: 0;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 16px;
         overflow-wrap: anywhere;
       }
       .reader__navigation {
@@ -242,7 +259,9 @@ import { Workshop } from '../models/workshop.models';
       .reader__navigation button {
         height: auto;
         min-height: 40px;
+        max-width: 100%;
         white-space: normal;
+        overflow-wrap: anywhere;
         text-align: left;
       }
       @media (max-width: 850px) {
