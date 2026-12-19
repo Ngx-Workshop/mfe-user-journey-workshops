@@ -40,7 +40,7 @@
     "@tmdjr/ngx-workshop-logger": "0.4.0",
     "@tmdjr/seed-service-nestjs-contracts": "0.0.7",
     "@tmdjr/user-metadata-contracts": "0.0.57",
-    "@tmdjr/ngx-editor-js2": "21.0.9",
+    "@tmdjr/ngx-editor-js2": "21.0.11",
     "@tmdjr/ngx-shared-headers": "21.0.8",
     "@types/jasmine": "~5.1.0",
     "http-server": "^14.1.1",
