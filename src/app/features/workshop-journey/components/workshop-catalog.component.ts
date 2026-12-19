@@ -7,13 +7,14 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { SectionProgress, Workshop } from '../models/workshop.models';
 import { WorkshopSectionComponent } from './workshop-section.component';
 
 @Component({
   selector: 'ngx-workshop-catalog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, WorkshopSectionComponent],
+  imports: [MatButtonModule, MatIconModule, NgxButton, WorkshopSectionComponent],
   template: `
     <header class="catalog__header">
       <div>
@@ -99,11 +100,11 @@ import { WorkshopSectionComponent } from './workshop-section.component';
           }}
         </p>
         @if (query().trim()) {
-          <button mat-button (click)="queryChange.emit('')">
+          <button mat-button ngxButton motion="none" surface="outline" (click)="queryChange.emit('')">
             Clear search
           </button>
         } @else if (view() === 'completed') {
-          <button mat-button (click)="viewChange.emit('active')">
+          <button mat-button ngxButton motion="none" surface="outline" (click)="viewChange.emit('active')">
             Continue learning
           </button>
         }

@@ -7,12 +7,13 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxButton, NgxStatus, NgxInlineStatus } from '@tmdjr/ngx-workshop-design-system';
 import { SectionProgress, Workshop } from '../models/workshop.models';
 
 @Component({
   selector: 'ngx-workshop-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule, NgxButton, NgxStatus, NgxInlineStatus],
   template: `
     <section class="section" [attr.aria-label]="section().title">
       <header class="section__header">
@@ -21,10 +22,10 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
           <p>{{ section().description }}</p>
         </div>
         @if (section().assessmentCompleted) {
-          <span class="section__badge"
-            >{{ section().completedCount }} /
-            {{ section().totalCount }} completed</span
-          >
+          <ngx-inline-status
+            [label]="section().completedCount + ' / ' + section().totalCount + ' completed'"
+            tone="info"
+          />
         }
       </header>
       @if (!section().assessmentCompleted) {
@@ -39,6 +40,8 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
             @if (example()) {
               <button
                 mat-flat-button
+                ngxButton
+                motion="none"
                 [disabled]="busy()"
                 (click)="assess.emit(section().sectionId)"
               >
@@ -47,6 +50,8 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
             } @else if (section().assessmentAvailable) {
               <a
                 mat-flat-button
+                ngxButton
+                motion="none"
                 [href]="assessmentUrl()"
                 (click)="
                   activity.emit({
@@ -96,19 +101,16 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
                   }}</mat-icon></span
                 >
                 <div class="section__copy">
-                  <span
-                    class="section__status"
-                    [class.section__status--active]="
-                      workshop.status === 'in-progress'
-                    "
-                    >{{
+                  <ngx-status
+                    [tone]="completed() ? 'success' : workshop.status === 'in-progress' ? 'warning' : 'info'"
+                    [label]="
                       completed()
                         ? 'Completed'
                         : workshop.status === 'in-progress'
                           ? 'In progress'
                           : 'Ready to start'
-                    }}</span
-                  >
+                    "
+                  />
                   <h4>{{ workshop.name }}</h4>
                   <p>{{ workshop.summary }}</p>
                   <span class="section__meta"
@@ -127,6 +129,9 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
                 @if (completed()) {
                   <button
                     mat-stroked-button
+                    ngxButton
+                    motion="none"
+                    surface="outline"
                     [disabled]="busy()"
                     (click)="retake.emit(workshop)"
                   >
@@ -135,6 +140,8 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
                 } @else {
                   <button
                     mat-flat-button
+                    ngxButton
+                    motion="none"
                     [disabled]="busy()"
                     (click)="start.emit(workshop)"
                   >
@@ -203,14 +210,6 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
         color: var(--muted);
         font-size: 13px;
       }
-      .section__badge {
-        white-space: nowrap;
-        border-radius: 20px;
-        padding: 8px 12px;
-        font-size: 11px;
-        background: var(--soft);
-        color: var(--muted);
-      }
       .section__guidance {
         margin-top: 16px;
       }
@@ -266,14 +265,6 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
         font-size: 11px;
         margin-top: 10px;
         line-height: 1.6;
-      }
-      .section__status {
-        font-size: 10px;
-        color: var(--muted);
-      }
-      .section__status--active {
-        color: var(--accent);
-        font-weight: 600;
       }
       .section__locked {
         display: flex;

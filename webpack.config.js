@@ -73,6 +73,12 @@ module.exports = withModuleFederationPlugin({
       requiredVersion: '2.8.1',
     },
 
+    '@tmdjr/ngx-workshop-design-system': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '21.0.11',
+    },
+
     // Metadata service
     '@tmdjr/ngx-user-metadata': {
       singleton: true,

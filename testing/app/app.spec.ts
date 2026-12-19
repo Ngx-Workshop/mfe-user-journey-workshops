@@ -160,7 +160,10 @@ describe('Workshop journey', () => {
       .click();
     fixture.detectChanges();
     expect(button('Submit assessment').disabled).toBeFalse();
+    expect(button('Submit assessment').type).toBe('submit');
     button('Submit assessment').click();
+    fixture.detectChanges();
+    expect(button('Submit assessment').disabled).toBeTrue();
     http
       .expectOne(`${sampleBase}/example-assessments/angular`)
       .flush({}, { status: 503, statusText: 'Unavailable' });

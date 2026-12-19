@@ -7,13 +7,14 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { Workshop } from '../models/workshop.models';
 import { activityUrl } from '../utils/activity-url';
 
 @Component({
   selector: 'ngx-workshop-outline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule, NgxButton],
   template: `
     <nav class="outline" aria-label="Workshop contents">
       <h3>In this workshop</h3>
@@ -29,6 +30,9 @@ import { activityUrl } from '../utils/activity-url';
             @if (entry.kind === 'PAGE') {
               <button
                 mat-button
+                ngxButton
+                motion="none"
+                surface="outline"
                 [disabled]="busy()"
                 [attr.aria-current]="
                   entry._id === pageId() ? 'step' : null
@@ -50,6 +54,9 @@ import { activityUrl } from '../utils/activity-url';
             ) {
               <button
                 mat-button
+                ngxButton
+                motion="none"
+                surface="outline"
                 [disabled]="busy() || completed(entry.resourceId)"
                 (click)="assess.emit(entry.resourceId!)"
               >
@@ -66,12 +73,15 @@ import { activityUrl } from '../utils/activity-url';
             } @else {
               @if (url(entry); as href) {
                 @if (busy()) {
-                  <button mat-button disabled>
+                  <button mat-button ngxButton motion="none" surface="outline" disabled>
                     {{ entry.name }}
                   </button>
                 } @else {
                   <a
                     mat-button
+                    ngxButton
+                    motion="none"
+                    surface="outline"
                     [href]="href"
                     (click)="
                       activity.emit({ url: href, event: $event })

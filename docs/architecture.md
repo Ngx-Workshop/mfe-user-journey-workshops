@@ -17,6 +17,25 @@ Reads use switchMap; revision checks prevent an older catalog response from over
 ## Federation and providers
 Preserve named/default App, named Routes, `./Component`, `./Routes`, `remoteEntry.js`, and the empty-path redirect to `overview`. Angular/Material/CDK 21.1.0 and existing shared versions remain. Host supplies HTTP/session interceptors and Router. Standalone bootstrap renders App directly; optional Router is used only to retain example mode in the hosted URL. Production webpack retains the starter's module-concatenation repair.
 
+### Released design-system migration
+
+The official `@tmdjr/ngx-workshop-design-system` 21.0.11 package peers exactly
+with Angular/Common/CDK/Material 21.1.0 and is shared as that exact federation
+singleton. Standalone Sass replaces Azure with one `theme()` call; federated
+App/Routes do not load the standalone stylesheet. App keeps a separate outer
+`ngx-learner-theme` host and inner `ngx-design-system` scope. The workshop shell
+supplies released Neon dark tokens and inherited light colors before the scoped
+Material adapter; a fully migrated host supplies its document palette. Exact
+Storybook family palettes in the legacy host remain a root-ownership follow-up.
+
+`NgxPanel` frames lesson content without replacing the serialized-block editor,
+temporary-edit notice or seen/retry lifecycle. `NgxStatus` labels ready,
+in-progress and completed workshop rows; `NgxInlineStatus` presents the existing
+section completion count without new announcements. Existing native headings,
+outline navigation, placement links, busy guards, search/retake behavior,
+assessment/lab activity URLs, content IDs and completion policy remain unchanged.
+Editable lesson/code surfaces are not replaced by static `NgxCodeBlock`.
+
 ## Data ownership and policy
 Document service owns section IDs, workshop levels and journey entries. Assessment service owns live initial results. User metadata service owns a separate `workshop_progress` collection keyed by authenticated UUID; the profile schema is unchanged and profile PATCH cannot update progress.
 
