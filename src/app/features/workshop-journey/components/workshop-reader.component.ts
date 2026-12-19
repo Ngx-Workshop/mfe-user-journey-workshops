@@ -66,7 +66,7 @@ import { Workshop } from '../models/workshop.models';
               aria-label="Lesson content"
             >
               <p class="reader__notice">
-                Edits here are temporary and are not saved.
+                You can experiment in this lesson. Changes here are temporary and won't be saved.
               </p>
               <ngx-editor-js2
                 [blocks]="lessonBlocks"
