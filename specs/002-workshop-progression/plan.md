@@ -34,3 +34,10 @@ Store viewedPages as atomic workshopId/pageId pairs in the separate progress col
 Journey composition remains a cohesive inline template/style component above the 230-line guideline, with no data orchestration outside its scoped VM. The shared local assessment form serves both section and workshop tests. Obsolete seed tests are excluded alongside their removed runtime source; no removed source was restored.
 
 The reader is also above the component line guideline because it keeps one lesson/outline/navigation/progress presentation together with inline styling. It holds no server state or API client; its post-render output only reports displayed-page intent.
+
+## Read-only lesson plan
+The installed `@tmdjr/ngx-editor-js2` 21.0.11 viewer has built-in Header and Paragraph clients. Local fixtures use only those types; `WorkshopReadingDto.html` is an opaque string and does not inventory production block types. The seven shell-matched Blocks packages and their required CodeMirror/Mermaid runtimes are pinned, and the reader maps every published client explicitly.
+
+- FR-009: Replace the learner editor and temporary-edit notice with the viewer. Leave decoding, loading/retry, navigation, and the post-render visit effect unchanged.
+- FR-010: Map the seven public clients under their published saved type names using `customClients`. The Panel client accepts rich HTML, not nested serialized block arrays. Use the viewer's default unsupported-block placeholder. Do not provide `NGX_EDITOR_JS2_MFE_CLIENT_RESOLVER`: no approved embedded-module allowlist exists in this checkout, and the loader client displays a disabled status without a resolver. Any future resolver must match the complete saved URL/name/exposure tuple against trusted configuration before loading.
+- Verify with the reader and journey browser tests, architecture/type checks and an isolated production build. Full live and add-on coverage is a separate release check.

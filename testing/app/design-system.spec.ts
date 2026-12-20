@@ -49,38 +49,26 @@ describe('Workshop design-system integration', () => {
     });
   });
 
-  it('frames the original lesson and retains the editor, headings and progress lifecycle', async () => {
+  it('frames a read-only lesson while preserving saved heading, link and progress behavior', () => {
     const fixture = TestBed.createComponent(WorkshopReaderComponent);
     fixture.componentRef.setInput('workshop', workshop);
     fixture.componentRef.setInput('assessmentUrl', '/take-assessment-test/subjects/angular');
     fixture.componentRef.setInput('labUrl', '/coding-labs/explore');
     fixture.componentRef.setInput('pageId', 'page1');
-    fixture.componentRef.setInput('blocks', [{
-      blockId: 'original', sortIndex: 0, componentInstanceName: 'HeaderBlockComponent',
-      dataClean: 'Original lesson body', savedAction: 'h2',
-    }]);
+    fixture.componentRef.setInput('blocks', [
+      {
+        blockId: 'body', sortIndex: 1, componentInstanceName: 'ParagraphBlockComponent',
+        dataClean: '<a href="/workshops/overview">Lesson link</a>', savedAction: 'medium',
+      },
+      {
+        blockId: 'title', sortIndex: 0, componentInstanceName: 'HeaderBlockComponent',
+        dataClean: 'Original lesson heading', savedAction: 'h2',
+      },
+    ]);
     const seen = spyOn(fixture.componentInstance.seen, 'emit');
     fixture.detectChanges();
-    await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement;
-    const editor = host.querySelector('ngx-editor-js2')!;
-    await new Promise<void>((resolve, reject) => {
-      const observer = new MutationObserver(checkContent);
-      const deadline = setTimeout(() => {
-        observer.disconnect();
-        reject(new Error(`Editor content did not render: ${editor.textContent}`));
-      }, 1000);
-      function checkContent() {
-        fixture.detectChanges();
-        if (editor.textContent?.includes('Original lesson body')) {
-          observer.disconnect();
-          clearTimeout(deadline);
-          resolve();
-        }
-      }
-      observer.observe(editor, { childList: true, subtree: true, characterData: true });
-      checkContent();
-    });
+    const viewer = host.querySelector('ngx-editor-js2-viewer')!;
     const panel = fixture.debugElement.query(By.directive(NgxPanel)).componentInstance as NgxPanel;
     expect(panel.heading()).toBe('Lesson content');
     expect(host.querySelector('ngx-panel')?.getAttribute('role')).toBe('article');
@@ -88,14 +76,14 @@ describe('Workshop design-system integration', () => {
     expect(host.textContent).not.toContain('Workshop module');
     expect(host.querySelector('h2')?.textContent).toBe(workshop.name);
     expect(host.querySelector('h3')?.textContent).toBe('In this workshop');
-    expect(editor?.textContent).toContain('Original lesson body');
-    expect(host.textContent).toContain('temporary');
-    expect(host.textContent).toContain("won't be saved");
+    expect(viewer.querySelector('h2')?.textContent).toBe('Original lesson heading');
+    expect(viewer.querySelector('a')?.getAttribute('href')).toBe('/workshops/overview');
+    expect(host.querySelector('ngx-editor-js2, [contenteditable="true"]')).toBeNull();
+    expect(host.textContent).not.toContain("won't be saved");
     expect(seen).toHaveBeenCalledOnceWith('page1');
     fixture.componentRef.setInput('busy', true);
     fixture.detectChanges();
-    await fixture.whenStable();
-    expect(host.querySelector('ngx-editor-js2')).toBe(editor);
+    expect(host.querySelector('ngx-editor-js2-viewer')).toBe(viewer);
     expect(seen).toHaveBeenCalledTimes(1);
     expect(Array.from(host.querySelectorAll('button'))
       .find(button => button.textContent?.includes('Previous lesson'))?.disabled).toBeTrue();
@@ -110,6 +98,92 @@ describe('Workshop design-system integration', () => {
     expect(document.activeElement).toBe(back);
     back.click();
     expect(exit).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps every published block client and keeps embedded MFEs disabled without a resolver', async () => {
+    const fixture = TestBed.createComponent(WorkshopReaderComponent);
+    fixture.componentRef.setInput('workshop', workshop);
+    fixture.componentRef.setInput('assessmentUrl', '/take-assessment-test/subjects/angular');
+    fixture.componentRef.setInput('labUrl', '/coding-labs/explore');
+    fixture.componentRef.setInput('pageId', 'page1');
+    fixture.componentRef.setInput('blocks', [
+      {
+        blockId: 'quote', sortIndex: 0,
+        componentInstanceName: 'NgxEditorJs2BlockquotesComponent',
+        dataClean: '<strong>Quoted lesson</strong>', savedAction: 'medium',
+      },
+      {
+        blockId: 'code', sortIndex: 1,
+        componentInstanceName: 'NgxEditorJs2CodemirrorComponent',
+        dataClean: 'const answer = 42;', savedAction: 'text/typescript',
+      },
+      {
+        blockId: 'image', sortIndex: 2,
+        componentInstanceName: 'NgxEditorJs2ImageComponent',
+        dataClean: JSON.stringify({ url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', title: 'Lesson image' }),
+      },
+      {
+        blockId: 'diagram', sortIndex: 3,
+        componentInstanceName: 'NgxEditorJs2MermaidjsComponent',
+        dataClean: '',
+      },
+      {
+        blockId: 'embed', sortIndex: 4,
+        componentInstanceName: 'NgxEditorJs2MfeLoaderComponent',
+        dataClean: JSON.stringify({
+          url: 'https://untrusted.invalid/remoteEntry.js',
+          remoteName: 'untrusted',
+          exposedModule: './Component',
+        }),
+      },
+      {
+        blockId: 'panel', sortIndex: 5,
+        componentInstanceName: 'NgxEditorJs2PanelComponent',
+        dataClean: '<em>Nested panel content</em>', savedAction: 'tip',
+      },
+      {
+        blockId: 'quiz', sortIndex: 6,
+        componentInstanceName: 'NgxEditorJs2PopQuizComponent',
+        dataClean: JSON.stringify({
+          question: 'Choose the answer',
+          choices: [{ value: 'Right' }, { value: 'Wrong' }],
+          answer: 'Right',
+          correctResponse: 'Correct',
+          incorrectResponse: 'Try again',
+        }),
+      },
+      {
+        blockId: 'unknown', sortIndex: 7,
+        componentInstanceName: 'UnknownBlockComponent',
+        dataClean: 'Unsafe fallback must not render',
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    for (const selector of [
+      'ngx-editor-js2-blockquotes-client',
+      'ngx-editor-js2-codemirror-client',
+      'ngx-editor-js2-image-client',
+      'ngx-editor-js2-mermaidjs-client',
+      'ngx-editor-js2-mfe-loader-client',
+      'ngx-editor-js2-panel-client',
+      'ngx-editor-js2-pop-quiz-client',
+    ]) {
+      expect(host.querySelector(selector))
+        .withContext(`Expected mapped client ${selector}`)
+        .not.toBeNull();
+    }
+    expect(host.querySelector('.cm-content')?.getAttribute('contenteditable')).toBe('false');
+    expect(host.textContent).toContain('Embedded component not enabled.');
+    expect(host.textContent).toContain('Unsupported block');
+    expect(host.textContent).not.toContain('Unsafe fallback must not render');
+    expect(host.querySelector('ngx-editor-js2')).toBeNull();
+    const quiz = host.querySelector('ngx-editor-js2-pop-quiz-client')!;
+    quiz.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(quiz.textContent).toContain('Correct');
   });
 
   for (const [status, completed, label, tone] of [

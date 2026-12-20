@@ -78,16 +78,24 @@ Builds can warn that the retained starter feature files are unused; they are no 
 
 Standalone example (no hosted sign-in needed): http://localhost:4201/?workshopExample=local
 
-## Workshop page editor
-Lesson pages use `@tmdjr/ngx-editor-js2` 21.0.9, the same version as the document editor. The editor currently permits temporary changes; no formChanged or blocksRequested handler persists them. Reopening a lesson fetches its original content. Empty pages show an explicit placeholder instead of the library default heading. Malformed serialized blocks show the existing lesson error/retry state. Readonly support is deferred to the library.
+## Workshop page viewer
+Lesson pages use the `@tmdjr/ngx-editor-js2` 21.0.11 read-only viewer. Header and
+Paragraph are built in; exact shell-matched Block clients cover blockquotes,
+CodeMirror, images, Mermaid, embedded MFEs, panels and pop quizzes. Unknown types
+show a safe unsupported-block placeholder. Empty pages show an explicit paragraph
+placeholder and malformed serialized blocks use the existing lesson error/retry
+state. The MFE client is registered without a resolver, so saved embeds show
+`Embedded component not enabled.` and cannot load arbitrary remotes. Enabling
+embeds requires an explicit allowlist keyed by the complete saved
+URL/remote-name/exposed-module tuple.
 
 ## Design-system checks
 
 The exact official design-system 21.0.11 dependency requires all four Angular
 peers at 21.1.0. Install scripts are disabled for this addition; preserve existing
 optional lock entries and dependency order. `testing/app/design-system.spec.ts`
-covers the released lesson panel, original editor content/identity and seen
-lifecycle, heading/article semantics, busy/back intent, and ready/in-progress/
+covers the released lesson panel, read-only client mappings and seen lifecycle,
+heading/article semantics, busy/back intent, and ready/in-progress/
 completed status labels. Run it with the existing journey/state/reader tests:
 
 ```sh
@@ -99,8 +107,8 @@ npm run build -- --output-path dist/design-system-verification
 Standalone emits one full package theme; federation inherits the host and exposes
 no global stylesheet. Workshop shell scoped dark uses Neon defaults; scoped light
 uses inherited legacy colors. Exact Storybook light/family parity awaits the host
-root migration and broader regressions. No static code renderer replaces the
-editable lesson or its temporary-edit notice.
+root migration and broader regressions. Read-only lesson code uses the published
+CodeMirror client.
 
 ## Automatic workshop completion
 The checkbox and complete command were removed. Seen pages are saved after successful decoding/rendering; failures do not count and progress writes offer retry. The local Components workshop now has two pages and a separate assessment. Reset the isolated example, take the initial assessment, visit both pages, then take Component assessment: completion updates automatically. Live users return from the assessment journey and refresh progress. Old self-attested completions may require revisiting pages. Active tests exclude obsolete example-document specs and their fixture because those runtime source files were removed; default npm test now runs the workshop journey tests. Generated contract 0.0.53 is installed from vendor and has not been published.

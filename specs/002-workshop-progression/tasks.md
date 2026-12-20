@@ -14,3 +14,6 @@ T001/T003: service tests (35) and real local HTTP/Mongo verifier passed. T002/T0
 - [x] T006 — Use ngx-editor-js2 for workshop pages without document persistence; AC-007. Verified 23 ChromeHeadless tests, architecture/type checks, isolated production build and local browser edit/reopen (original content restored).
 
 - [x] T007 — Replace self-attested completion with distinct persisted page visits and exact assessment completion; AC-008. Added authenticated seen endpoint, automatic catalog reconciliation, page counts and retry; generated/packed contract 0.0.53. Verified 41 service tests, 11 active remote tests, local HTTP/Mongo and browser pages→reload→assessment→automatic completion.
+
+- [x] T008 — Render lessons read-only with the built-in and seven specialized clients, using safe placeholders for unsupported content; AC-009/010. Verified 21 focused ChromeHeadless tests, architecture/types and an isolated production build.
+- [ ] X002 — Confirm deployed block IDs and schemas. A trusted embedded MFE allowlist and same-package resolver provider are required only before enabling embeds; current embeds remain safely disabled.

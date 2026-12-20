@@ -45,7 +45,7 @@ describe('Workshop journey', () => {
     );
     expect(element.textContent).toContain('Take initial assessment');
   });
-  it('records a displayed lesson and retries a failed progress save without manual completion', async () => {
+  it('records a displayed lesson and retries a failed progress save without manual completion', () => {
     const fixture = render();
     http.expectOne(base).flush(catalog());
     fixture.detectChanges();
@@ -81,10 +81,9 @@ describe('Workshop journey', () => {
     http
       .expectOne(`${base}/workshops/w1/pages/page1/seen`)
       .flush({}, { status: 503, statusText: 'Unavailable' });
-    await new Promise((resolve) => setTimeout(resolve, 30));
     fixture.detectChanges();
     expect(
-      element.querySelector('ngx-editor-js2')?.textContent
+      element.querySelector('ngx-editor-js2-viewer h2')?.textContent
     ).toContain('Lesson content');
     expect(
       element.querySelector('input[type="checkbox"]')
@@ -131,7 +130,7 @@ describe('Workshop journey', () => {
       .expectOne(`${base}/workshops/w1/pages/page1`)
       .flush({ name: 'Broken', html: '[broken' });
     fixture.detectChanges();
-    expect(element.querySelector('ngx-editor-js2')).toBeNull();
+    expect(element.querySelector('ngx-editor-js2-viewer')).toBeNull();
     expect(element.textContent).toContain('Retry lesson');
     http.expectNone(`${base}/workshops/w1/pages/page1/seen`);
   });

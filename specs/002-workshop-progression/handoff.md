@@ -1,6 +1,6 @@
 # Handoff: Workshop progression
 Status: Implemented; live integration pending
-Updated: 2026-10-10
+Updated: 2026-12-19
 Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md) · Tasks: [tasks.md](tasks.md)
 
 ## Delivered behavior
@@ -58,3 +58,8 @@ The checkbox and complete button are removed. An authenticated POST pages/:pageI
 DTOs now expose page/assessment counts and IDs. Contract 0.0.53 was generated, packed and installed from vendor; publication remains pending. Deploy service and remote together, ensuring the gateway forwards POST workshop page seen routes. The old complete endpoint validates requirements and cannot bypass them. No live deployment was performed.
 
 Verification: 41 service tests; 11 active ChromeHeadless tests; architecture and strict source types; service/generated-contract/isolated remote production builds; real local HTTP/Mongo verifier. The full frontend test command initially failed on obsolete tests importing removed seed source. Test configuration now excludes those retired specs and fixture, and the default test command passes. Browser verification showed 1/2 then 2/2 pages, no completion before the referenced test, reload persistence, then automatic completion on assessment submission. Screenshot: [verified-auto-completion.jpg](verified-auto-completion.jpg).
+
+## Read-only lesson follow-up
+The learner reader now uses the 21.0.11 viewer, removes temporary-edit controls/copy, and maps all seven shell-matched Blocks clients. Header/Paragraph remain built in, unknown types use the viewer placeholder, quiz interactions remain available, and navigation/page-seen behavior is unchanged. The MFE client has no resolver/provider, displays `Embedded component not enabled.`, and cannot load saved URLs. The shell routing registry and local overrides are not used as authorization.
+
+The exact Blocks, CodeMirror and Mermaid runtime versions are direct dependencies installed from the public npm registry with scripts disabled using Node 22/npm 10. Lock review found no changed or removed pre-existing package versions. Architecture and strict source types passed. The isolated production build passed with a 315.84 kB initial bundle; Mermaid produces many lazy chunks, including a 1.28 MB architecture-diagram chunk. All 21 focused ChromeHeadless tests passed, covering read-only headings/links, all client mappings, non-editable CodeMirror, quiz feedback, unknown placeholders and disabled MFE behavior.

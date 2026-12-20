@@ -27,3 +27,7 @@ FR-007 / AC-007: Display lesson pages with ngx-editor-js2 using the same seriali
 
 ## Automatic completion follow-up
 FR-008 / AC-008: Persist distinct viewed page IDs per authenticated user and workshop after a page has loaded and displayed. Complete automatically only when all current pages have been seen and all referenced assessment IDs have completed status in the assessment service. Passing is not required. With no assessment references, the section initial assessment suffices. Refresh after returning from a live assessment reconciles completion and unlocks levels. Empty workshops do not complete automatically. Old checkbox-based completion records cannot bypass these requirements. Failed page loads/decoding do not count; failed progress saves offer retry. Repeated visits are idempotent and preserve progress after reload.
+
+## Read-only lesson follow-up
+- FR-009 / AC-009: Lessons supported by the installed viewer display saved headings, rich text, and links in reading order without authoring controls or temporary-edit copy. Preserve legacy HTML, empty and malformed states, navigation and page progress. Do not change document storage or separate authoring.
+- FR-010 / AC-010: Use the published read-only clients for the seven specialized block types. Preserve saved payloads and quiz interactions. For unsupported content, show a safe placeholder, never the editor. Embedded MFEs stay disabled without an approved resolver. Verify nested HTML where the published client supports it.

@@ -9,7 +9,13 @@ The remote owns the learner workshop catalog and basic reader. The former exampl
 - `features/workshop-journey/state`: root store, server snapshot, loading/error/write state.
 - `features/workshop-journey/pages/journey`: scoped VM, typed assessment control, current workshop/page, command streams and composition.
 - `features/workshop-journey/components`: typed reader inputs and user intent outputs.
-- `features/workshop-journey/utils`: error/block mapping. Workshop pages render with `@tmdjr/ngx-editor-js2` 21.0.9, matching the document editor. Serialized blocks retain their identities, types, content and saved actions; legacy HTML is adapted to a paragraph block. No trusted-HTML bypass or document-save handler.
+- `features/workshop-journey/utils`: error/block mapping. Workshop pages use the
+  read-only `@tmdjr/ngx-editor-js2` 21.0.11 viewer with its built-in clients and
+  the seven shell-matched Blocks clients. Serialized blocks retain their
+  identities, types, content and saved actions; legacy HTML is adapted to a
+  paragraph block. Unknown types render the viewer's safe placeholder. Embedded
+  MFEs remain disabled because this checkout has no trusted tuple allowlist or
+  `NGX_EDITOR_JS2_MFE_CLIENT_RESOLVER` provider.
 - `testing/app` mirrors runtime; synthetic fixtures live in `testing/fixtures`.
 
 Reads use switchMap; revision checks prevent an older catalog response from overwriting a successful mutation. Commands use exhaustMap and lifetime-bound subscriptions. Failed page-progress saves retain the lesson and offer retry; failed assessment preserves its answer. The singleton store depends on HTTP, not Router/forms/Material. The scoped VM owns navigation/form state.
@@ -28,13 +34,14 @@ supplies released Neon dark tokens and inherited light colors before the scoped
 Material adapter; a fully migrated host supplies its document palette. Exact
 Storybook family palettes in the legacy host remain a root-ownership follow-up.
 
-`NgxPanel` frames lesson content without replacing the serialized-block editor,
-temporary-edit notice or seen/retry lifecycle. `NgxStatus` labels ready,
+`NgxPanel` frames lesson content without replacing the serialized-block viewer or
+seen/retry lifecycle. `NgxStatus` labels ready,
 in-progress and completed workshop rows; `NgxInlineStatus` presents the existing
 section completion count without new announcements. Existing native headings,
 outline navigation, placement links, busy guards, search/retake behavior,
 assessment/lab activity URLs, content IDs and completion policy remain unchanged.
-Editable lesson/code surfaces are not replaced by static `NgxCodeBlock`.
+Read-only lesson code uses the published CodeMirror client rather than
+`NgxCodeBlock`; separate authoring paths are unchanged.
 
 ## Data ownership and policy
 Document service owns section IDs, workshop levels and journey entries. Assessment service owns live initial results. User metadata service owns a separate `workshop_progress` collection keyed by authenticated UUID; the profile schema is unchanged and profile PATCH cannot update progress.

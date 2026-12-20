@@ -10,9 +10,17 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { NgxButton, NgxPanel } from '@tmdjr/ngx-workshop-design-system';
 import {
-  NgxEditorJs2Component,
-  NgxEditorJsBlock,
+  NgxEditorJs2ViewerComponent,
+  type NgxEditorJsBlock,
+  type NgxEditorJsBlockClients,
 } from '@tmdjr/ngx-editor-js2';
+import { NgxEditorJs2BlockquotesClientComponent } from '@tmdjr/ngx-editor-js2-blockquotes';
+import { NgxEditorJs2CodemirrorClientComponent } from '@tmdjr/ngx-editor-js2-codemirror';
+import { NgxEditorJs2ImageClientComponent } from '@tmdjr/ngx-editor-js2-image';
+import { NgxEditorJs2MermaidjsClientComponent } from '@tmdjr/ngx-editor-js2-mermaidjs';
+import { NgxEditorJs2MfeLoaderClientComponent } from '@tmdjr/ngx-editor-js2-mfe-loader';
+import { NgxEditorJs2PanelClientComponent } from '@tmdjr/ngx-editor-js2-panel';
+import { NgxEditorJs2PopQuizClientComponent } from '@tmdjr/ngx-editor-js2-pop-quiz';
 import { WorkshopOutlineComponent } from './workshop-outline.component';
 import { activityUrl } from '../utils/activity-url';
 import { Workshop } from '../models/workshop.models';
@@ -22,7 +30,7 @@ import { Workshop } from '../models/workshop.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButtonModule,
-    NgxEditorJs2Component,
+    NgxEditorJs2ViewerComponent,
     WorkshopOutlineComponent,
     NgxPanel,
     NgxButton,
@@ -72,12 +80,9 @@ import { Workshop } from '../models/workshop.models';
               role="article"
               aria-label="Lesson content"
             >
-              <p class="reader__notice">
-                You can experiment in this lesson. Changes here are temporary and won't be saved.
-              </p>
-              <ngx-editor-js2
+              <ngx-editor-js2-viewer
                 [blocks]="lessonBlocks"
-                [requestBlocks]="null"
+                [customClients]="blockClients"
               />
             </ngx-panel>
           }
@@ -281,10 +286,6 @@ import { Workshop } from '../models/workshop.models';
         margin: 0;
         line-height: 1.6;
       }
-      .reader__notice {
-        color: var(--mat-sys-on-surface-variant);
-        font-size: 0.875rem;
-      }
       .reader__reference {
         padding: 0.5rem;
       }
@@ -292,6 +293,20 @@ import { Workshop } from '../models/workshop.models';
   ],
 })
 export class WorkshopReaderComponent {
+  protected readonly blockClients: NgxEditorJsBlockClients = {
+    NgxEditorJs2BlockquotesComponent:
+      NgxEditorJs2BlockquotesClientComponent,
+    NgxEditorJs2CodemirrorComponent:
+      NgxEditorJs2CodemirrorClientComponent,
+    NgxEditorJs2ImageComponent: NgxEditorJs2ImageClientComponent,
+    NgxEditorJs2MermaidjsComponent:
+      NgxEditorJs2MermaidjsClientComponent,
+    NgxEditorJs2MfeLoaderComponent:
+      NgxEditorJs2MfeLoaderClientComponent,
+    NgxEditorJs2PanelComponent: NgxEditorJs2PanelClientComponent,
+    NgxEditorJs2PopQuizComponent:
+      NgxEditorJs2PopQuizClientComponent,
+  };
   readonly workshop = input.required<Workshop>();
   readonly assessmentUrl = input.required<string>();
   readonly labUrl = input.required<string>();
