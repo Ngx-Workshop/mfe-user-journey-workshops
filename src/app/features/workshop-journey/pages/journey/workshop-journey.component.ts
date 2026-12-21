@@ -38,14 +38,6 @@ import { JourneyViewModel } from './journey.view-model';
   providers: [JourneyViewModel],
   template: `
     <nav class="journey__nav" aria-label="Workshop views">
-      <!-- <button
-        class="journey__brand"
-        aria-label="Ngx Workshop home"
-        [disabled]="vm.busy()"
-        (click)="vm.show('learning')"
-      >
-        <ngx-workshop-art kind="launch" />Ngx Workshop
-      </button> -->
       <button
         [attr.aria-current]="vm.learning() ? 'page' : null"
         [disabled]="vm.busy()"
@@ -59,15 +51,6 @@ import { JourneyViewModel } from './journey.view-model';
         (click)="vm.show('library')"
       >
         Workshop library
-      </button>
-      <button
-        class="journey__refresh"
-        aria-label="Refresh progress"
-        title="Refresh progress"
-        (click)="vm.refresh()"
-        [disabled]="vm.busy() || vm.loading()"
-      >
-        ↻
       </button>
     </nav>
     <main
@@ -241,20 +224,12 @@ import { JourneyViewModel } from './journey.view-model';
       .journey__nav {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         gap: clamp(12px, 2.4cqi, 36px);
         min-height: 72px;
         border-bottom: var(--rule);
         padding-inline: var(--gutter);
         font-weight: var(--ngx-label-weight);
-      }
-      .journey__brand {
-        display: flex;
-        align-items: center;
-        gap: 0.4em;
-        font-size: 22px;
-        letter-spacing: -0.04em;
-        font-weight: 700;
-        margin-right: auto;
       }
       .journey__nav button {
         min-height: 42px;
@@ -263,10 +238,6 @@ import { JourneyViewModel } from './journey.view-model';
         color: var(--accent);
         text-decoration: underline;
         text-underline-offset: 5px;
-      }
-      .journey__refresh {
-        font-size: 23px;
-        color: var(--accent);
       }
       .journey {
         padding: 32px var(--gutter) 64px;
@@ -310,13 +281,6 @@ import { JourneyViewModel } from './journey.view-model';
           gap: 4px 16px;
           font-size: 14px;
           padding-block: 10px;
-        }
-        .journey__brand {
-          width: 100%;
-          font-size: 19px;
-        }
-        .journey__refresh {
-          margin-left: auto;
         }
         .journey {
           padding-top: 20px;
