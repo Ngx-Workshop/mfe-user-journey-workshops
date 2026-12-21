@@ -206,11 +206,14 @@ describe('Workshop design-system integration', () => {
       const badge = fixture.debugElement.query(By.directive(NgxStatus)).componentInstance as NgxStatus;
       expect(badge.label()).toBe(label);
       expect(badge.tone()).toBe(tone);
-      const command = spyOn(completed ? fixture.componentInstance.retake : fixture.componentInstance.start, 'emit');
+      const { retake, start, roadmap } = fixture.componentInstance;
+      const command = spyOn(completed ? retake : status === 'in-progress' ? roadmap : start, 'emit');
+      const restart = status === 'in-progress' ? spyOn(start, 'emit') : undefined;
       const button = host.querySelector<HTMLButtonElement>('article button')!;
       expect(button.querySelector('.ngx-button-decoration')?.getAttribute('aria-hidden')).toBe('true');
       button.click();
       expect(command).toHaveBeenCalledOnceWith(item);
+      if (restart) expect(restart).not.toHaveBeenCalled();
       fixture.componentRef.setInput('busy', true);
       fixture.detectChanges();
       expect(button.disabled).toBeTrue();

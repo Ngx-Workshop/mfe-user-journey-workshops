@@ -1,42 +1,44 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { NgxButton, NgxStatus, NgxInlineStatus } from '@tmdjr/ngx-workshop-design-system';
+import { NgxButton, NgxStatus } from '@tmdjr/ngx-workshop-design-system';
 import { SectionProgress, Workshop } from '../models/workshop.models';
+import { WorkshopArtComponent } from './workshop-art.component';
+import { numberLabel } from '../utils/path';
 
 @Component({
   selector: 'ngx-workshop-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, NgxButton, NgxStatus, NgxInlineStatus],
+  imports: [MatButtonModule, NgxButton, NgxStatus, WorkshopArtComponent],
   template: `
-    <section class="section" [attr.aria-label]="section().title">
-      <header class="section__header">
+    <section class="section studio__card" [attr.aria-label]="section().title">
+      <header>
         <div>
+          <span class="studio__label">{{ completed() ? 'Subject' : 'Selected subject' }}</span>
           <h2>{{ section().title }}</h2>
-          <p>{{ section().description }}</p>
+          @if (!completed() && section().assessmentCompleted) {
+            <p class="studio__muted">
+              Workshops are grouped by level. Completion is tracked per workshop.
+            </p>
+          }
         </div>
         @if (section().assessmentCompleted) {
-          <ngx-inline-status
-            [label]="section().completedCount + ' / ' + section().totalCount + ' completed'"
-            tone="info"
-          />
+          <span class="studio__pill studio__pill--done"
+            >{{ section().completedCount }} of {{ section().totalCount }} completed</span
+          >
+        } @else if (section().totalCount) {
+          <span class="studio__pill studio__pill--locked">Workshops locked</span>
         }
       </header>
-      @if (!section().assessmentCompleted) {
-        <div class="section__placement">
-          <mat-icon>explore</mat-icon>
-          <div>
-            <h3>Find your starting point</h3>
-            <p>
-              Take the initial assessment to unlock workshops in this
-              section.
-            </p>
+      <div class="section__body">
+        @if (!section().totalCount) {
+          <p>No workshops yet. Check back for new lessons.</p>
+        } @else if (!section().assessmentCompleted) {
+          <div class="section__placement">
+            <ngx-workshop-art kind="locked-icon" />
+            <div>
+              <h3>Initial assessment required</h3>
+              <p>Complete the initial assessment to unlock {{ section().title }} workshops.</p>
+            </div>
             @if (example()) {
               <button
                 mat-flat-button
@@ -50,136 +52,76 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
             } @else if (section().assessmentAvailable) {
               <a
                 mat-flat-button
-                ngxButton
-                motion="none"
+                class="studio__action"
                 [href]="assessmentUrl()"
-                (click)="
-                  activity.emit({
-                    url: assessmentUrl(),
-                    event: $event,
-                  })
-                "
-                >Take initial assessment</a
+                (click)="activity.emit({ url: assessmentUrl(), event: $event })"
+                >Start assessment test</a
               >
             } @else {
-              <p>
-                No initial assessment is available yet. Check back
-                when one has been added.
-              </p>
+              <p>No initial assessment is available yet.</p>
             }
           </div>
-        </div>
-      } @else {
-        @if (!completed()) {
-          <p class="section__guidance">
-            Level {{ section().unlockedLevel }} unlocked · Complete
-            every workshop at a level to unlock the next.
-          </p>
-        }
-        @for (group of levels(); track group.level) {
-          <div class="section__level">
-            <h3>Level {{ group.level }}</h3>
-            <span
-              >{{ group.workshops.length }}
-              {{
-                group.workshops.length === 1
-                  ? 'workshop'
-                  : 'workshops'
-              }}</span
-            >
-          </div>
-          <div class="section__list">
-            @for (workshop of group.workshops; track workshop._id) {
-              <article class="section__row">
-                <span class="section__mark" aria-hidden="true"
-                  ><mat-icon>{{
-                    completed()
-                      ? 'task_alt'
-                      : workshop.status === 'in-progress'
-                        ? 'bookmark'
-                        : 'auto_stories'
-                  }}</mat-icon></span
-                >
-                <div class="section__copy">
-                  <ngx-status
-                    [tone]="completed() ? 'success' : workshop.status === 'in-progress' ? 'warning' : 'info'"
-                    [label]="
-                      completed()
-                        ? 'Completed'
-                        : workshop.status === 'in-progress'
-                          ? 'In progress'
-                          : 'Ready to start'
-                    "
-                  />
-                  <h4>{{ workshop.name }}</h4>
-                  <p>{{ workshop.summary }}</p>
-                  <span class="section__meta"
-                    >{{ workshop.viewedPageIds.length }} /
-                    {{ workshop.pageCount }} pages seen
-                    @if (workshop.assessmentCount > 0) {
-                      ·
-                      {{
-                        workshop.assessmentsCompleted
-                          ? 'Assessments completed'
-                          : 'Assessment pending'
-                      }}
-                    }
-                  </span>
+        } @else {
+          @for (group of levels(); track group.level) {
+            @for (item of group.workshops; track item._id) {
+              @let started = item.status === 'in-progress';
+              <article class="section__row" [class.section__row--active]="started">
+                <div class="studio__label">
+                  {{ completed() ? 'Seen' : 'Level'
+                  }}<strong>{{ completed() ? '✓' : number(group.level) }}</strong>
                 </div>
-                @if (completed()) {
-                  <button
-                    mat-stroked-button
-                    ngxButton
-                    motion="none"
-                    surface="outline"
-                    [disabled]="busy()"
-                    (click)="retake.emit(workshop)"
-                  >
-                    <mat-icon>replay</mat-icon>Retake workshop
-                  </button>
-                } @else {
+                <div>
+                  <h4>{{ item.name }}</h4>
+                  @if (completed()) {
+                    <p>Review the material or retake the workshop.</p>
+                  } @else if (started) {
+                    <p>
+                      {{ item.viewedPageIds.length }}/{{ item.pageCount }} pages seen
+                      @if (!item.assessmentsCompleted) {
+                        <b> · Assessment pending</b>
+                      }
+                    </p>
+                  } @else {
+                    <p>{{ item.summary || 'This workshop is unlocked and ready to start.' }}</p>
+                  }
+                </div>
+                <div class="section__commands">
+                  <ngx-status
+                    [tone]="completed() ? 'success' : started ? 'warning' : 'info'"
+                    [label]="completed() ? 'Completed' : started ? 'In progress' : 'Ready to start'"
+                  />
                   <button
                     mat-flat-button
                     ngxButton
                     motion="none"
+                    [surface]="started ? 'filled' : 'outline'"
                     [disabled]="busy()"
-                    (click)="start.emit(workshop)"
+                    (click)="
+                      completed() ? retake.emit(item) : started ? roadmap.emit(item) : start.emit(item)
+                    "
                   >
-                    {{
-                      workshop.status === 'in-progress'
-                        ? 'Resume workshop'
-                        : 'Start workshop'
-                    }}<mat-icon>arrow_forward</mat-icon>
+                    {{ completed() ? 'Retake workshop' : started ? 'Resume' : 'Start workshop' }} →
                   </button>
-                }
+                </div>
               </article>
             }
-          </div>
+          } @empty {
+            @if (!completed() && section().completedCount) {
+              <p>You’ve completed all currently available workshops in this subject.</p>
+            }
+          }
+          @if (!completed() && section().lockedCount) {
+            <div class="section__locked">
+              <ngx-workshop-art kind="locked-icon" />
+              <div>
+                <b>Later levels</b>
+                <p>Complete earlier workshops and their assessments to unlock later levels.</p>
+              </div>
+              <small>{{ section().lockedCount }} locked</small>
+            </div>
+          }
         }
-        @if (!levels().length && !query()) {
-          <p class="section__guidance">
-            {{
-              completed()
-                ? 'No completed workshops in this section yet.'
-                : section().totalCount === 0
-                  ? 'No workshops have been added yet.'
-                  : 'You’ve finished all currently available workshops in this section.'
-            }}
-          </p>
-        }
-        @if (!completed() && section().lockedCount > 0) {
-          <p class="section__locked">
-            <mat-icon>lock_outline</mat-icon
-            >{{ section().lockedCount }} more
-            {{
-              section().lockedCount === 1
-                ? 'workshop unlocks'
-                : 'workshops unlock'
-            }}
-            as you progress.
-          </p>
-        }
-      }
+      </div>
     </section>
   `,
   styles: [
@@ -187,147 +129,104 @@ import { SectionProgress, Workshop } from '../models/workshop.models';
       :host {
         display: block;
         min-width: 0;
+        container-type: inline-size;
+        margin-bottom: 18px;
       }
-      * {
-        box-sizing: border-box;
-      }
-      .section {
-        margin-block: 24px;
-      }
-      .section__header {
+      header,
+      article,
+      .section__locked,
+      .section__placement {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 22px;
+      }
+      header {
         justify-content: space-between;
-        gap: 16px;
+        flex-wrap: wrap;
+        border-bottom: var(--rule);
+      }
+      header div {
+        flex: 1 1 290px;
       }
       h2 {
-        margin: 0 0 8px;
-        font-size: 25px;
+        margin: 6px 0;
+      }
+      h4,
+      .section__placement h3 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.3;
       }
       p {
-        margin: 0;
-        line-height: 1.7;
-        color: var(--muted);
-        font-size: 13px;
-      }
-      .section__guidance {
-        margin-top: 16px;
-      }
-      .section__level {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        margin: 26px 0 12px;
-      }
-      .section__level h3 {
-        margin: 0;
         font-size: 14px;
+        margin-top: 5px;
+        color: var(--ngx-color-muted);
       }
-      .section__level span {
-        color: var(--muted);
-        font-size: 11px;
-      }
-      .section__list {
+      .section__body {
+        padding: 14px;
         display: grid;
         gap: 12px;
       }
-      .section__row {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        padding: 24px;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        background: var(--panel);
+      article {
+        border: var(--rule);
+        border-radius: var(--card-radius);
       }
-      .section__mark {
-        display: grid;
-        place-items: center;
-        width: 48px;
-        height: 48px;
-        flex-shrink: 0;
-        border-radius: 14px;
-        background: var(--primary-soft);
-        color: var(--on-primary-soft);
-      }
-      .section__copy {
+      article > div:nth-child(2),
+      .section__placement > div,
+      .section__locked > div {
         flex: 1;
         min-width: 0;
-        overflow-wrap: anywhere;
       }
-      h4 {
-        margin: 8px 0;
-        font-size: 19px;
-      }
-      .section__meta {
+      strong {
         display: block;
-        color: var(--muted);
-        font-size: 11px;
-        margin-top: 10px;
-        line-height: 1.6;
+        font: 400 32px/1.1 var(--ngx-font-heading);
       }
-      .section__locked {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 18px;
-        font-size: 12px;
+      .section__row--active {
+        background: var(--ngx-color-tint);
+        color: var(--tint-ink);
+        border-color: var(--ngx-color-secondary);
       }
-      .section__locked mat-icon {
-        font-size: 17px;
-        width: 17px;
-        height: 17px;
-        flex-shrink: 0;
+      .section__row--active p {
+        color: inherit;
       }
+      .section__commands {
+        display: grid;
+        justify-items: end;
+        gap: 10px;
+        max-width: 100%;
+      }
+      .section__locked,
       .section__placement {
-        display: flex;
-        gap: 16px;
-        margin-top: 20px;
-        padding: 24px;
-        background: var(--soft);
-        border-radius: 16px;
+        background: var(--ngx-color-surface-low);
+        border-radius: var(--ngx-radius);
       }
-      .section__placement > mat-icon {
-        color: var(--accent);
-        flex-shrink: 0;
-      }
-      .section__placement h3 {
-        margin: 0 0 8px;
-        font-size: 18px;
-      }
-      .section__placement button,
-      .section__placement a {
-        margin-top: 16px;
-      }
-      button:focus-visible,
-      a:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 4px;
-      }
-      @media (max-width: 650px) {
-        .section__header {
-          flex-direction: column;
-        }
-        .section__row {
+      @container (max-width:620px) {
+        header,
+        article,
+        .section__locked,
+        .section__placement {
           flex-wrap: wrap;
-          gap: 14px;
-          padding: 20px;
+          gap: 12px;
+          padding: 15px;
         }
-        .section__copy {
-          flex-basis: calc(100% - 62px);
+        .section__commands {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          align-items: center;
         }
-        .section__row button {
-          margin-left: 62px;
-          max-width: calc(100% - 62px);
-          white-space: normal;
-          height: auto;
-          min-height: 40px;
+        .section__placement > div {
+          flex-basis: 75%;
         }
       }
     `,
   ],
 })
 export class WorkshopSectionComponent {
+  readonly number = numberLabel;
+  readonly roadmap = output<Workshop>();
   readonly section = input.required<SectionProgress>();
   readonly completed = input(false);
   readonly query = input('');
@@ -341,14 +240,11 @@ export class WorkshopSectionComponent {
   readonly levels = computed(() => {
     const section = this.section();
     const query = this.query().trim().toLowerCase();
-    const matchesSection = `${section.title} ${section.description}`
-      .toLowerCase()
-      .includes(query);
+    const matchesSection = `${section.title} ${section.description}`.toLowerCase().includes(query);
     const workshops = section.workshops.filter(
       (w) =>
         (w.status === 'completed') === this.completed() &&
-        (matchesSection ||
-          `${w.name} ${w.summary}`.toLowerCase().includes(query))
+        (matchesSection || `${w.name} ${w.summary}`.toLowerCase().includes(query))
     );
     return [...new Set(workshops.map((w) => w.level))]
       .sort((a, b) => a - b)
@@ -358,8 +254,7 @@ export class WorkshopSectionComponent {
           .filter((w) => w.level === level)
           .sort(
             (a, b) =>
-              Number(b.status === 'in-progress') -
-                Number(a.status === 'in-progress') ||
+              Number(b.status === 'in-progress') - Number(a.status === 'in-progress') ||
               a.sortId - b.sortId ||
               a.name.localeCompare(b.name)
           ),

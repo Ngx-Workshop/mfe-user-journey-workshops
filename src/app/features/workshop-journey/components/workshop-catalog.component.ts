@@ -1,234 +1,155 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { SectionProgress, Workshop } from '../models/workshop.models';
+import { WorkshopHeroComponent } from './workshop-hero.component';
+import { WorkshopSearchComponent } from './workshop-search.component';
+import { WorkshopDirectoryComponent } from './workshop-directory.component';
 import { WorkshopSectionComponent } from './workshop-section.component';
 
 @Component({
   selector: 'ngx-workshop-catalog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, NgxButton, WorkshopSectionComponent],
+  imports: [
+    MatButtonModule,
+    NgxButton,
+    WorkshopHeroComponent,
+    WorkshopSearchComponent,
+    WorkshopDirectoryComponent,
+    WorkshopSectionComponent,
+  ],
   template: `
-    <header class="catalog__header">
-      <div>
-        <span class="catalog__eyebrow">YOUR LEARNING PATH</span>
-        <h2>
-          {{
-            view() === 'completed'
-              ? 'Revisit what you’ve learned'
-              : 'Your next workshops'
-          }}
-        </h2>
-        <p>
-          {{
-            view() === 'completed'
-              ? 'Retake a workshop from the first lesson. Your completion and unlocked levels stay yours.'
-              : 'Pick up where you left off, or start something new.'
-          }}
-        </p>
-      </div>
-      <span class="catalog__total"
-        >{{ completedCount() }} / {{ totalCount() }} completed</span
-      >
-    </header>
+    <ngx-workshop-hero
+      [count]="completedCount()"
+      [active]="activeCount()"
+      [completed]="view() === 'completed'"
+    />
     <div class="catalog__toolbar">
-      <nav class="catalog__views" aria-label="Workshop lists">
-        <button
-          [attr.aria-pressed]="view() === 'active'"
-          (click)="viewChange.emit('active')"
-        >
-          Continue learning <span>{{ activeCount() }}</span>
+      <div class="catalog__views">
+        <button [attr.aria-pressed]="view() === 'active'" (click)="viewChange.emit('active')">
+          All subjects
         </button>
-        <button
-          [attr.aria-pressed]="view() === 'completed'"
-          (click)="viewChange.emit('completed')"
-        >
-          Completed <span>{{ completedCount() }}</span>
+        <button [attr.aria-pressed]="view() === 'completed'" (click)="viewChange.emit('completed')">
+          Completed workshops <span>{{ completedCount() }}</span>
         </button>
-      </nav>
-      <label class="catalog__search"
-        ><mat-icon>search</mat-icon
-        ><input
-          type="search"
-          aria-label="Search workshops"
-          placeholder="Search workshops or topics"
-          [value]="query()"
-          (input)="queryChange.emit(inputValue($event))"
-      /></label>
-    </div>
-    @for (section of visible(); track section.sectionId) {
-      <ngx-workshop-section
-        [section]="section"
-        [completed]="view() === 'completed'"
+      </div>
+      <ngx-workshop-search
         [query]="query()"
-        [busy]="busy()"
-        [example]="example()"
-        [assessmentUrl]="assessmentLinks()[section.sectionId] || ''"
-        (start)="start.emit($event)"
-        (retake)="retake.emit($event)"
-        (assess)="assess.emit($event)"
-        (activity)="activity.emit($event)"
+        (queryChange)="queryChange.emit($event)"
+        [label]="view() === 'completed' ? 'Search completed workshops' : 'Search subjects and workshops'"
       />
-    } @empty {
-      <div class="catalog__empty" role="status">
-        <mat-icon>{{
-          query().trim() ? 'search_off' : 'auto_stories'
-        }}</mat-icon>
-        <h3>
-          {{
-            query().trim()
-              ? 'No matching workshops'
-              : view() === 'completed'
-                ? 'Your completed workshops will appear here'
-                : 'No workshop sections have been added yet'
-          }}
-        </h3>
-        <p>
-          {{
-            query().trim()
-              ? 'Try another workshop name or topic.'
-              : view() === 'completed'
-                ? 'Keep learning, then come back to revisit your completed workshops.'
-                : 'Check back for new workshops.'
-          }}
+    </div>
+    @if (visible().length) {
+      @if (view() === 'completed') {
+        <h2>Your completed workshops</h2>
+      }
+      <div [class.catalog__grid]="view() === 'active'">
+        @if (view() === 'active') {
+          <ngx-workshop-directory
+            [sections]="visible()"
+            [selected]="current().sectionId"
+            [page]="page()"
+            [searching]="!!query().trim()"
+            (choose)="choose($event, details)"
+            (move)="select.emit(visible()[($event - 1) * 8].sectionId)"
+          />
+        }
+        <div #details tabindex="-1">
+          @for (s of shown(); track s.sectionId) {
+            <ngx-workshop-section
+              [section]="s"
+              [query]="query()"
+              [completed]="view() === 'completed'"
+              [busy]="busy()"
+              [example]="example()"
+              [assessmentUrl]="assessmentLinks()[s.sectionId]"
+              (start)="start.emit($event)"
+              (retake)="retake.emit($event)"
+              (roadmap)="roadmap.emit($event)"
+              (assess)="assess.emit($event)"
+              (activity)="activity.emit($event)"
+            />
+          }
+        </div>
+      </div>
+      @if (view() === 'completed') {
+        <p class="studio__note">
+          <b>Retake policy</b> &nbsp; Your completion and unlocked levels stay yours when you revisit a
+          workshop.
         </p>
+      }
+    } @else {
+      <div class="catalog__empty studio__card" role="status">
         @if (query().trim()) {
-          <button mat-button ngxButton motion="none" surface="outline" (click)="queryChange.emit('')">
-            Clear search
-          </button>
+          <h3>No matching workshops or subjects</h3>
+          <button mat-button ngxButton motion="none" (click)="queryChange.emit('')">Clear search</button>
         } @else if (view() === 'completed') {
-          <button mat-button ngxButton motion="none" surface="outline" (click)="viewChange.emit('active')">
-            Continue learning
+          <h3>Your completed workshops will appear here</h3>
+          <button mat-button ngxButton motion="none" (click)="viewChange.emit('active')">
+            All subjects
           </button>
+        } @else {
+          <h3>No workshop sections have been added yet</h3>
         }
       </div>
     }
   `,
   styles: [
     `
-      :host {
-        display: block;
-        min-width: 0;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      .catalog__header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      .catalog__eyebrow {
-        font-size: 10px;
-        letter-spacing: 1.6px;
-        color: var(--accent);
-      }
-      h2 {
-        font-size: clamp(25px, 3vw, 32px);
-        margin: 12px 0;
-      }
-      p {
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.7;
-        margin: 0;
-      }
-      .catalog__total {
-        color: var(--muted);
-        white-space: nowrap;
-        font-size: 12px;
-        padding-top: 4px;
-      }
-      .catalog__toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 20px;
-        margin: 26px 0 32px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--line);
-      }
+      .catalog__toolbar,
       .catalog__views {
         display: flex;
-        gap: 8px;
+        align-items: center;
+        gap: 24px;
         flex-wrap: wrap;
       }
+      .catalog__toolbar {
+        justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: var(--rule);
+        margin-bottom: 22px;
+      }
       .catalog__views button {
-        border: 1px solid transparent;
-        border-radius: 24px;
-        padding: 12px 16px;
-        font: inherit;
-        font-size: 12px;
-        cursor: pointer;
-        background: var(--soft);
-        color: var(--muted);
+        font-weight: var(--ngx-label-weight);
+        min-height: 44px;
+        border-bottom: 3px solid transparent;
       }
       .catalog__views button[aria-pressed='true'] {
-        background: var(--primary-soft);
-        color: var(--on-primary-soft);
-        border-color: var(--accent);
+        color: var(--ngx-color-secondary);
+        border-color: currentColor;
       }
       .catalog__views span {
-        padding-left: 8px;
-        font-weight: 600;
+        padding: 2px 7px;
+        font-size: 13px;
+        background: var(--ngx-color-tint);
+        color: var(--tint-ink);
+        border-radius: var(--ngx-radius);
       }
-      .catalog__search {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border: 1px solid var(--line);
-        background: var(--panel);
-        color: var(--muted);
-        border-radius: 12px;
-        padding: 12px;
-        width: min(100%, 320px);
-      }
-      input {
-        min-width: 0;
-        width: 100%;
-        border: 0;
-        background: none;
-        color: var(--ink);
-        font: inherit;
-        font-size: 12px;
+      .catalog__grid {
+        display: grid;
+        grid-template-columns: minmax(290px, 25%) minmax(0, 1fr);
+        gap: 30px;
       }
       .catalog__empty {
+        padding: 32px;
         text-align: center;
-        padding: 44px 20px;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 16px;
       }
-      .catalog__empty > mat-icon {
-        color: var(--accent);
+      h2 {
+        margin-bottom: 20px;
       }
-      .catalog__empty button {
-        margin-top: 18px;
-      }
-      button:focus-visible,
-      input:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 4px;
-      }
-      @media (max-width: 650px) {
-        .catalog__header {
-          flex-direction: column;
-          gap: 12px;
+      @container (max-width:900px) {
+        .catalog__grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .catalog__toolbar,
+        .catalog__views {
+          gap: 10px;
         }
         .catalog__toolbar {
-          align-items: stretch;
+          padding-bottom: 14px;
         }
-        .catalog__search {
-          width: 100%;
+        .catalog__views {
+          font-size: 14px;
         }
       }
     `,
@@ -243,6 +164,9 @@ export class WorkshopCatalogComponent {
   readonly example = input(false);
   readonly viewChange = output<'active' | 'completed'>();
   readonly queryChange = output<string>();
+  readonly selectedId = input('');
+  readonly select = output<string>();
+  readonly roadmap = output<Workshop>();
   readonly start = output<Workshop>();
   readonly retake = output<Workshop>();
   readonly assess = output<string>();
@@ -250,38 +174,37 @@ export class WorkshopCatalogComponent {
   readonly completedCount = computed(() =>
     this.sections().reduce((sum, s) => sum + s.completedCount, 0)
   );
-  readonly totalCount = computed(() =>
-    this.sections().reduce((sum, s) => sum + s.totalCount, 0)
-  );
+  choose(id: string, details: HTMLElement) {
+    this.select.emit(id);
+    // On narrow screens the selected workshops follow the full subject list.
+    if (details.clientWidth && details.clientWidth === details.parentElement?.clientWidth) {
+      details.focus({ preventScroll: true });
+      details.scrollIntoView({ block: 'start' });
+    }
+  }
   readonly activeCount = computed(
     () =>
       this.sections()
         .flatMap((s) => s.workshops)
-        .filter((w) => w.status !== 'completed').length
+        .filter((w) => w.status === 'in-progress').length
   );
   readonly visible = computed(() => {
     const query = this.query().trim().toLowerCase();
     return this.sections().filter((section) => {
-      const matchesSection = `${section.title} ${section.description}`
-        .toLowerCase()
-        .includes(query);
-      if (this.view() === 'active' && !section.assessmentCompleted)
-        return matchesSection;
+      const matchesSection = `${section.title} ${section.description}`.toLowerCase().includes(query);
+      if (this.view() === 'active' && !section.assessmentCompleted) return matchesSection;
       const workshops = section.workshops.filter(
-        (w) =>
-          (w.status === 'completed') === (this.view() === 'completed')
+        (w) => (w.status === 'completed') === (this.view() === 'completed')
       );
       return (
-        (!query && this.view() === 'active') ||
-        workshops.some(
-          (w) =>
-            matchesSection ||
-            `${w.name} ${w.summary}`.toLowerCase().includes(query)
-        )
+        (matchesSection && this.view() === 'active') ||
+        workshops.some((w) => matchesSection || `${w.name} ${w.summary}`.toLowerCase().includes(query))
       );
     });
   });
-  inputValue(event: Event) {
-    return (event.target as HTMLInputElement).value;
-  }
+  readonly current = computed(
+    () => this.visible().find((s) => s.sectionId === this.selectedId()) ?? this.visible()[0]
+  );
+  readonly page = computed(() => Math.floor(this.visible().indexOf(this.current()) / 8) + 1);
+  readonly shown = computed(() => (this.view() === 'completed' ? this.visible() : [this.current()]));
 }

@@ -1,10 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { WorkshopJourneyComponent } from '../../src/app/features/workshop-journey/pages/journey/workshop-journey.component';
 const importedJourney = By.directive(WorkshopJourneyComponent);
@@ -17,11 +14,7 @@ describe('Workshop journey', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [
-        provideZonelessChangeDetection(),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -36,14 +29,12 @@ describe('Workshop journey', () => {
     http.expectOne(base).flush(catalog(false));
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('h1')?.textContent).toContain(
-      'Your workshops'
-    );
+    expect(element.querySelector('h1')?.textContent).toContain('Workshops');
     expect(element.textContent).not.toContain('First component');
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
       '/take-assessment-test/subjects/angular?returnTo=%2Fworkshops%2Foverview'
     );
-    expect(element.textContent).toContain('Take initial assessment');
+    expect(element.textContent).toContain('Start assessment test');
   });
   it('records a displayed lesson and retries a failed progress save without manual completion', () => {
     const fixture = render();
@@ -51,9 +42,7 @@ describe('Workshop journey', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const button = (label: string) =>
-      Array.from(element.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes(label)
-      )!;
+      Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.includes(label))!;
     button('Start workshop').click();
     const started = {
       ...catalog(),
@@ -82,15 +71,9 @@ describe('Workshop journey', () => {
       .expectOne(`${base}/workshops/w1/pages/page1/seen`)
       .flush({}, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
-    expect(
-      element.querySelector('ngx-editor-js2-viewer h2')?.textContent
-    ).toContain('Lesson content');
-    expect(
-      element.querySelector('input[type="checkbox"]')
-    ).toBeNull();
-    expect(element.textContent).not.toContain(
-      'I have completed this workshop'
-    );
+    expect(element.querySelector('ngx-editor-js2-viewer h2')?.textContent).toContain('Lesson content');
+    expect(element.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(element.textContent).not.toContain('I have completed this workshop');
     expect(element.textContent).toContain('0 / 1 pages seen');
     button('Retry saving progress').click();
     const completed = {
@@ -109,9 +92,7 @@ describe('Workshop journey', () => {
         },
       ],
     };
-    http
-      .expectOne(`${base}/workshops/w1/pages/page1/seen`)
-      .flush(completed);
+    http.expectOne(`${base}/workshops/w1/pages/page1/seen`).flush(completed);
     fixture.detectChanges();
     expect(element.textContent).toContain('1 / 1 pages seen');
     expect(element.textContent).toContain('Workshop complete.');
@@ -126,9 +107,7 @@ describe('Workshop journey', () => {
       .find((b) => b.textContent?.includes('Start workshop'))!
       .click();
     http.expectOne(`${base}/workshops/w1/start`).flush(catalog());
-    http
-      .expectOne(`${base}/workshops/w1/pages/page1`)
-      .flush({ name: 'Broken', html: '[broken' });
+    http.expectOne(`${base}/workshops/w1/pages/page1`).flush({ name: 'Broken', html: '[broken' });
     fixture.detectChanges();
     expect(element.querySelector('ngx-editor-js2-viewer')).toBeNull();
     expect(element.textContent).toContain('Retry lesson');
@@ -140,23 +119,16 @@ describe('Workshop journey', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const button = (label: string) =>
-      Array.from(element.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes(label)
-      )!;
+      Array.from(element.querySelectorAll('button')).find((b) => b.textContent?.includes(label))!;
     const journey = fixture.debugElement.query(importedJourney);
     journey.componentInstance.vm.changeMode(true);
-    const sampleBase =
-      'http://localhost:3004/user-metadata/workshop-progress';
-    http
-      .expectOne(sampleBase)
-      .flush({ ...catalog(false), demo: true });
+    const sampleBase = 'http://localhost:3004/user-metadata/workshop-progress';
+    http.expectOne(sampleBase).flush({ ...catalog(false), demo: true });
     fixture.detectChanges();
     button('Take initial assessment').click();
     fixture.detectChanges();
     expect(button('Submit assessment').disabled).toBeTrue();
-    element
-      .querySelector<HTMLInputElement>('input[value="component"]')!
-      .click();
+    element.querySelector<HTMLInputElement>('input[value="component"]')!.click();
     fixture.detectChanges();
     expect(button('Submit assessment').disabled).toBeFalse();
     expect(button('Submit assessment').type).toBe('submit');
@@ -167,15 +139,9 @@ describe('Workshop journey', () => {
       .expectOne(`${sampleBase}/example-assessments/angular`)
       .flush({}, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
-    expect(
-      element.querySelector<HTMLInputElement>(
-        'input[value="component"]'
-      )!.checked
-    ).toBeTrue();
+    expect(element.querySelector<HTMLInputElement>('input[value="component"]')!.checked).toBeTrue();
     button('Submit assessment').click();
-    const submission = http.expectOne(
-      `${sampleBase}/example-assessments/angular`
-    );
+    const submission = http.expectOne(`${sampleBase}/example-assessments/angular`);
     expect(submission.request.body).toEqual({ answer: 'component' });
     submission.flush({
       correct: true,
@@ -186,25 +152,17 @@ describe('Workshop journey', () => {
   });
   it('renders loading, error, retry and an empty catalog', () => {
     const fixture = render();
-    expect(
-      fixture.nativeElement.querySelector('mat-progress-bar')
-    ).toBeTruthy();
-    http
-      .expectOne(base)
-      .flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(fixture.nativeElement.querySelector('mat-progress-bar')).toBeTruthy();
+    http.expectOne(base).flush({}, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
-    expect(
-      fixture.nativeElement.querySelector('[role="alert"]')
-    ).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
     const element = fixture.nativeElement as HTMLElement;
     Array.from(element.querySelectorAll('button'))
       .find((b) => b.textContent?.includes('Retry loading'))!
       .click();
     http.expectOne(base).flush({ demo: false, sections: [] });
     fixture.detectChanges();
-    expect(element.textContent).toContain(
-      'No workshop sections have been added yet'
-    );
+    expect(element.textContent).toContain('No workshop sections have been added yet');
   });
   it('organizes workshops by level and progress, filters the list, and retakes a completed workshop without erasing progress', () => {
     const fixture = render();
@@ -243,22 +201,15 @@ describe('Workshop journey', () => {
     http.expectOne(base).flush(progress);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toContain('Your learning');
+    element.querySelectorAll<HTMLButtonElement>('.journey__nav button')[2].click();
+    fixture.detectChanges();
     const titles = () =>
-      Array.from(element.querySelectorAll('.section__row h4')).map(
-        (h) => h.textContent?.trim()
-      );
-    expect(titles()).toEqual([
-      'Continue this workshop',
-      'Ready workshop',
-      'Later level',
-    ]);
-    expect(element.textContent).not.toContain(
-      'Local preview options'
-    );
+      Array.from(element.querySelectorAll('.section__row h4')).map((h) => h.textContent?.trim());
+    expect(titles()).toEqual(['Continue this workshop', 'Ready workshop', 'Later level']);
+    expect(element.textContent).not.toContain('Local preview options');
     expect(element.textContent).not.toContain('Try local example');
-    const search = element.querySelector<HTMLInputElement>(
-      'input[type=search]'
-    )!;
+    const search = element.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'Ready workshop';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
@@ -271,16 +222,10 @@ describe('Workshop journey', () => {
       .find((b) => b.textContent?.includes('Clear search'))!
       .click();
     fixture.detectChanges();
-    element
-      .querySelectorAll<HTMLButtonElement>(
-        '.catalog__views button'
-      )[1]
-      .click();
+    element.querySelectorAll<HTMLButtonElement>('.catalog__views button')[1].click();
     fixture.detectChanges();
     expect(titles()).toEqual(['Finished foundations']);
-    expect(element.textContent).toContain(
-      'Your completion and unlocked levels stay yours'
-    );
+    expect(element.textContent).toContain('Your completion and unlocked levels stay yours');
     Array.from(element.querySelectorAll('button'))
       .find((b) => b.textContent?.includes('Retake workshop'))!
       .click();
@@ -288,9 +233,7 @@ describe('Workshop journey', () => {
       .expectOne(`${base}/workshops/completed/pages/page1`)
       .flush({ name: 'Getting started', html: '[]' });
     fixture.detectChanges();
-    expect(
-      element.querySelector('ngx-workshop-reader')?.textContent
-    ).toContain('Finished foundations');
+    expect(element.querySelector('ngx-workshop-reader')?.textContent).toContain('Finished foundations');
     expect(element.textContent).toContain('Workshop complete.');
     expect(element.textContent).toContain('1 / 1 pages seen');
     http.expectNone((request) => request.method === 'POST');
@@ -305,19 +248,117 @@ describe('Workshop journey', () => {
     http.expectOne(base).flush(catalog());
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    element
-      .querySelectorAll<HTMLButtonElement>(
-        '.catalog__views button'
-      )[1]
-      .click();
+    element.querySelectorAll<HTMLButtonElement>('.catalog__views button')[1].click();
     fixture.detectChanges();
-    expect(element.textContent).toContain(
-      'Your completed workshops will appear here'
-    );
-    element
-      .querySelector<HTMLButtonElement>('.catalog__views button')!
-      .click();
+    expect(element.textContent).toContain('Your completed workshops will appear here');
+    element.querySelector<HTMLButtonElement>('.catalog__views button')!.click();
     fixture.detectChanges();
     expect(element.textContent).toContain('First component');
+  });
+  it('pages subjects by eight and searches across pages, including empty subjects', () => {
+    const fixture = render();
+    const data = catalog();
+    const source = data.sections[0];
+    data.sections = Array.from({ length: 81 }, (_, i) => ({
+      ...source,
+      title: 'Subject ' + i,
+      sectionId: 's' + i,
+      totalCount: i === 80 ? 0 : 1,
+      lockedCount: 0,
+      workshops:
+        i === 80 ? [] : [{ ...workshop, sectionId: 's' + i, _id: 'w' + i, name: 'Workshop ' + i }],
+    }));
+    http.expectOne(base).flush(data);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.directory button').length).toBe(8);
+    host.querySelector<HTMLButtonElement>('[aria-label="Page 11"]')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('h2')?.textContent).toBe('Subject 80');
+    const field = host.querySelector<HTMLInputElement>('input[type=search]')!;
+    for (const [text, title] of [
+      ['Workshop 39', 'Subject 39'],
+      ['Subject 80', 'Subject 80'],
+    ]) {
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(host.querySelector('h2')?.textContent).toBe(title);
+      expect(host.querySelectorAll('.directory button').length).toBe(1);
+    }
+    expect(host.querySelector('.section__body')?.textContent).toContain('No workshops yet');
+  });
+
+  it('opens a roadmap and practice handoff without loading or marking lessons', () => {
+    const fixture = render();
+    const data = catalog();
+    data.sections[0].workshops = [
+      {
+        ...workshop,
+        status: 'in-progress',
+        viewedPageIds: ['page1'],
+        assessmentCount: 1,
+        assessmentsCompleted: false,
+        workshopDocuments: [
+          ...workshop.workshopDocuments,
+          { _id: 'lab', kind: 'CODING_LAB', name: 'Build a counter', resourceId: 'l/1', sortId: 1 },
+          { _id: 'test', kind: 'ASSESSMENT_TEST', name: 'Counter test', resourceId: 't/1', sortId: 2 },
+        ],
+      },
+    ];
+    http.expectOne(base).flush(data);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const press = (text: string) => {
+      Array.from(host.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes(text))!
+        .click();
+      fixture.detectChanges();
+    };
+    press('View roadmap');
+    expect(host.textContent).toContain('Getting started');
+    press('View lab details');
+    const lab = new URL(host.querySelector('a')!.href);
+    expect(lab.pathname).toBe('/coding-labs/explore');
+    expect(lab.searchParams.get('lab')).toBe('l/1');
+    expect(lab.searchParams.get('returnTo')).toBe('/workshops/overview?workshop=w1');
+    press('Back to roadmap');
+    press('View checkpoint');
+    const test = new URL(host.querySelector('a')!.href);
+    expect(test.searchParams.get('test')).toBe('t/1');
+    expect(test.searchParams.get('launch')).toBe('direct');
+    http.expectNone(() => true);
+  });
+
+  it('keeps the lesson return address when opening a practice lab from the reader', () => {
+    const fixture = render();
+    const data = catalog();
+    data.sections[0].workshops = [
+      {
+        ...workshop,
+        status: 'in-progress',
+        workshopDocuments: [
+          ...workshop.workshopDocuments,
+          { _id: 'lab', kind: 'CODING_LAB', name: 'Build a counter', resourceId: 'l/1', sortId: 1 },
+        ],
+      },
+    ];
+    http.expectOne(base).flush(data);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.learning__actions button')!.click();
+    http
+      .expectOne(base + '/workshops/w1/pages/page1')
+      .flush({ name: 'Getting started', html: '<p>Lesson</p>' });
+    fixture.detectChanges();
+    data.sections[0].workshops[0] = { ...data.sections[0].workshops[0], viewedPageIds: ['page1'] };
+    http.expectOne(base + '/workshops/w1/pages/page1/seen').flush(data);
+    fixture.detectChanges();
+    host.querySelector<HTMLAnchorElement>('.reader__navigation a')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('h1')?.textContent).toContain('Practice lab');
+    const lab = new URL(host.querySelector('a')!.href);
+    expect(lab.searchParams.get('returnTo')).toBe('/workshops/overview?workshop=w1&page=page1');
+    expect(lab.searchParams.get('lab')).toBe('l/1');
   });
 });

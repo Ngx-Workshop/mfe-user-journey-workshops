@@ -1,39 +1,96 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NgxJourneyHero, NgxJourneyHeroTag } from '@tmdjr/ngx-shared-headers';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { WorkshopArtComponent } from './workshop-art.component';
+import { numberLabel } from '../utils/path';
 
 @Component({
   selector: 'ngx-workshop-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgxJourneyHero],
+  imports: [WorkshopArtComponent],
   template: `
-    <ngx-journey-hero
-      kicker="YOUR LEARNING PATH"
-      title="Your workshops."
-      subtitle="One step further."
-      description="Read a lesson, check your understanding, and practice."
-      descriptionContinuation="Keep learning, one workshop at a time."
-      [tags]="tags"
-      artIcon="auto_stories"
-      artLabel="YOUR NEXT CHAPTER"
-    />
+    <header class="hero studio__band">
+      <div>
+        <span class="studio__label">The learning studio &nbsp; / &nbsp; Workshops</span>
+        <h1>{{ completed() ? 'Completed workshops' : 'Workshops' }}</h1>
+        <p>
+          {{
+            completed()
+              ? 'Revisit a completed workshop and practice at your own pace.'
+              : 'Browse by subject, find your next workshop, and see what unlocks as you progress.'
+          }}
+        </p>
+      </div>
+      <ngx-workshop-art kind="catalog" />
+      <div class="hero__stats">
+        <strong>{{ number(count()) }}</strong>
+        <div>
+          <span class="studio__label">Workshop activity</span>
+          <b>{{ count() === 1 ? 'Workshop' : 'Workshops' }} completed</b>
+          <small>{{ active() }} {{ active() === 1 ? 'workshop' : 'workshops' }} in progress</small>
+        </div>
+      </div>
+    </header>
   `,
-  styles: `
-    :host {
-      display: block;
-      --ngx-hero-ink: var(--ink);
-      --ngx-hero-soft: var(--soft);
-      --ngx-hero-panel: var(--panel);
-      --ngx-hero-line: var(--line);
-      --ngx-hero-muted: var(--muted);
-      --ngx-hero-accent: var(--accent);
-      --ngx-hero-primary-soft: var(--primary-soft);
-      --ngx-hero-on-primary-soft: var(--on-primary-soft);
-    }
-  `,
+  styles: [
+    `
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 16% 25%;
+        align-items: center;
+        gap: 24px;
+        padding: 16px 34px;
+        margin-bottom: 22px;
+      }
+      .hero h1 {
+        margin: 6px 0 8px;
+        font-size: clamp(36px, 5cqi, 70px);
+      }
+      .hero__stats {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border-left: 1px solid #ffffff55;
+        padding: 10px 0 10px 28px;
+      }
+      strong {
+        font: 400 clamp(38px, 4cqi, 58px) / 1 var(--ngx-font-heading);
+        letter-spacing: -0.04em;
+      }
+      small {
+        display: block;
+        margin-top: 6px;
+      }
+      @container (max-width:1060px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr) 30%;
+          padding: 26px;
+        }
+        ngx-workshop-art {
+          display: none;
+        }
+        .hero__stats {
+          padding-left: 16px;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+      }
+      @container (max-width:680px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          padding: 22px;
+        }
+        .hero__stats {
+          border: 0;
+          border-top: 1px solid #ffffff55;
+          padding: 14px 0 0;
+        }
+      }
+    `,
+  ],
 })
 export class WorkshopHeroComponent {
-  readonly tags: readonly NgxJourneyHeroTag[] = [
-    { icon: 'schedule', label: 'At your own pace' },
-    { icon: 'insights', label: 'Progress that stays' },
-  ];
+  readonly count = input(0);
+  readonly active = input(0);
+  readonly completed = input(false);
+  protected readonly number = numberLabel;
 }

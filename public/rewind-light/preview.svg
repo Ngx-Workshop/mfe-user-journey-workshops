@@ -1,0 +1,40 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="432" height="172" viewBox="0 0 432 172" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Component to template schematic" clip-path="url(#clip0_0_21)">
+<g id="Group">
+<g id="Group_2">
+<mask id="mask0_0_21" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="432" height="172">
+<path id="Vector" d="M422.5 0.5H9.5C4.52944 0.5 0.5 4.52944 0.5 9.5V162.5C0.5 167.471 4.52944 171.5 9.5 171.5H422.5C427.471 171.5 431.5 167.471 431.5 162.5V9.5C431.5 4.52944 427.471 0.5 422.5 0.5Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_21)">
+<path id="Vector_2" d="M432 0H0V180H432V0Z" fill="url(#pattern0_0_21)"/>
+</g>
+</g>
+<path id="Vector_4" d="M9.5 0.5H422.5C427.471 0.5 431.5 4.52944 431.5 9.5V162.5C431.5 167.471 427.471 171.5 422.5 171.5H9.5C4.52944 171.5 0.5 167.471 0.5 162.5V9.5C0.5 4.52944 4.52944 0.5 9.5 0.5Z" stroke="#7791E2"/>
+</g>
+<path id="Vector_5" d="M167 40H30C26.134 40 23 43.134 23 47V125C23 128.866 26.134 132 30 132H167C170.866 132 174 128.866 174 125V47C174 43.134 170.866 40 167 40Z" fill="#213CA9" stroke="#A9BBF9"/>
+<path id="Vector_6" d="M402 40H265C261.134 40 258 43.134 258 47V125C258 128.866 261.134 132 265 132H402C405.866 132 409 128.866 409 125V47C409 43.134 405.866 40 402 40Z" fill="#213CA9" stroke="#A9BBF9"/>
+<path id="Vector_7" d="M23 64H174M258 64H409M174 87H257M248 94L257 87L248 80" stroke-width="1.4" stroke="#E8EEFF"/>
+<g id="Vector_8">
+<path d="M46 85H107ZM46 98H141ZM46 111H118ZM281 85H336ZM281 98H376ZM281 111H353Z" fill="black"/>
+<path d="M46 85H107M46 98H141M46 111H118M281 85H336M281 98H376M281 111H353" stroke-width="2" stroke-linecap="round" stroke="#829AF0"/>
+</g>
+<path id="Vector_9" d="M35 54C36.1046 54 37 53.1046 37 52C37 50.8954 36.1046 50 35 50C33.8954 50 33 50.8954 33 52C33 53.1046 33.8954 54 35 54Z" fill="#FFDF42"/>
+<path id="Vector_10" d="M270 54C271.105 54 272 53.1046 272 52C272 50.8954 271.105 50 270 50C268.895 50 268 50.8954 268 52C268 53.1046 268.895 54 270 54Z" fill="#FFDF42"/>
+<path id="Vector_11" d="M216 99C222.627 99 228 93.6274 228 87C228 80.3726 222.627 75 216 75C209.373 75 204 80.3726 204 87C204 93.6274 209.373 99 216 99Z" fill="#FFDF42"/>
+<path id="Vector_12" d="M212 87H220M217 90L220 87L217 84" stroke-width="1.2" stroke="#201749"/>
+</g>
+<defs>
+<clipPath id="clip0_0_21">
+<rect width="432" height="172" fill="white"/>
+</clipPath>
+<pattern id="pattern0_0_21" patternUnits="userSpaceOnUse" patternTransform="matrix(18 0 0 18 0 0)" preserveAspectRatio="none" viewBox="0 0 18 18" width="1" height="1">
+<g id="pattern0_0_21_inner">
+<g id="Frame" clip-path="url(#clip1_0_21)">
+<path id="Vector_3" d="M18 0H0V18" fill="none" stroke-width="0.55" stroke="#6982DA"/>
+</g>
+</g>
+</pattern><clipPath id="clip1_0_21">
+<rect width="18" height="18" fill="white"/>
+</clipPath>
+</defs>
+</svg>

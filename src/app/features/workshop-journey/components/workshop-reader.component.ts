@@ -28,39 +28,49 @@ import { Workshop } from '../models/workshop.models';
 @Component({
   selector: 'ngx-workshop-reader',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatButtonModule,
-    NgxEditorJs2ViewerComponent,
-    WorkshopOutlineComponent,
-    NgxPanel,
-    NgxButton,
-  ],
+  imports: [MatButtonModule, NgxEditorJs2ViewerComponent, WorkshopOutlineComponent, NgxPanel, NgxButton],
   template: `
     <section class="reader" aria-label="Active workshop">
-      <button mat-button ngxButton motion="none" surface="outline" (click)="exit.emit()" [disabled]="busy()">
-        Back to workshops
-      </button>
-      <p class="reader__level">Level {{ workshop().level }}</p>
-      <h2>{{ workshop().name }}</h2>
-      <p>{{ workshop().summary }}</p>
-      <div class="reader__workspace">
-        <ngx-workshop-outline
-          [workshop]="workshop()"
-          [pageId]="pageId()"
-          [busy]="busy() || !!visitError()"
-          [example]="example()"
-          [assessmentUrl]="assessmentUrl()"
-          [labUrl]="labUrl()"
-          (read)="read.emit($event)"
-          (assess)="assess.emit($event)"
-          (activity)="activity.emit($event)"
-        />
+      <div class="reader__crumbs">
+        <button class="studio__link" (click)="roadmap.emit()" [disabled]="busy()">
+          ← Workshop roadmap
+        </button>
+        <span>/ &nbsp; {{ workshop().name }}</span>
+        <button
+          mat-button
+          ngxButton
+          motion="none"
+          surface="outline"
+          (click)="exit.emit()"
+          [disabled]="busy()"
+        >
+          Back to workshops
+        </button>
+      </div>
+      <div class="reader__workspace studio__split">
+        <aside>
+          <span class="studio__label">Workshop outline</span>
+          <h2>{{ workshop().name }}</h2>
+          <ngx-workshop-outline
+            [workshop]="workshop()"
+            [pageId]="pageId()"
+            [busy]="busy() || !!visitError()"
+            [example]="example()"
+            [assessmentUrl]="assessmentUrl()"
+            [labUrl]="labUrl()"
+            (read)="read.emit($event)"
+            (assess)="assess.emit($event)"
+            (activity)="activity.emit($event)"
+          />
+          <p class="studio__note">
+            <span class="studio__label">How completion works</span>Read every lesson and complete the
+            assigned checkpoints. Practice labs are optional.
+          </p>
+        </aside>
         <div class="reader__lesson">
           @if (current(); as lesson) {
-            <p class="reader__level">
-              LESSON {{ pageIndex() + 1 }} OF {{ pages().length }}
-            </p>
-            <h3>{{ lesson.name }}</h3>
+            <p class="studio__label">LESSON {{ pageIndex() + 1 }} OF {{ pages().length }}</p>
+            <h1>{{ lesson.name }}</h1>
           }
           @if (loading()) {
             <p role="status">Loading lesson…</p>
@@ -80,17 +90,11 @@ import { Workshop } from '../models/workshop.models';
               role="article"
               aria-label="Lesson content"
             >
-              <ngx-editor-js2-viewer
-                [blocks]="lessonBlocks"
-                [customClients]="blockClients"
-              />
+              <ngx-editor-js2-viewer [blocks]="lessonBlocks" [customClients]="blockClients" />
             </ngx-panel>
           }
           @if (current()) {
-            <div
-              class="reader__navigation"
-              aria-label="Lesson navigation"
-            >
+            <div class="reader__navigation" aria-label="Lesson navigation">
               <button
                 mat-button
                 ngxButton
@@ -107,19 +111,12 @@ import { Workshop } from '../models/workshop.models';
                     mat-flat-button
                     ngxButton
                     motion="none"
-                    [disabled]="
-                      busy() ||
-                      loading() ||
-                      !!error() ||
-                      !!visitError()
-                    "
+                    [disabled]="busy() || loading() || !!error() || !!visitError()"
                     (click)="read.emit(entry._id)"
                   >
                     Continue: {{ entry.name }}
                   </button>
-                } @else if (
-                  entry.kind === 'ASSESSMENT_TEST' && example()
-                ) {
+                } @else if (entry.kind === 'ASSESSMENT_TEST' && example()) {
                   <button
                     mat-flat-button
                     ngxButton
@@ -130,9 +127,7 @@ import { Workshop } from '../models/workshop.models';
                     Continue: {{ entry.name }}
                   </button>
                 } @else if (nextUrl(); as href) {
-                  @if (
-                    busy() || loading() || error() || visitError()
-                  ) {
+                  @if (busy() || loading() || error() || visitError()) {
                     <button mat-flat-button ngxButton motion="none" disabled>
                       Continue: {{ entry.name }}
                     </button>
@@ -142,9 +137,7 @@ import { Workshop } from '../models/workshop.models';
                       ngxButton
                       motion="none"
                       [href]="href"
-                      (click)="
-                        activity.emit({ url: href, event: $event })
-                      "
+                      (click)="activity.emit({ url: href, event: $event })"
                       >Continue: {{ entry.name }}</a
                     >
                   }
@@ -163,21 +156,13 @@ import { Workshop } from '../models/workshop.models';
             </div>
           }
           <div class="reader__completion" aria-live="polite">
-            @if (
-              !example() &&
-              workshop().assessmentCount > 0 &&
-              !workshop().assessmentsCompleted
-            ) {
+            @if (!example() && workshop().assessmentCount > 0 && !workshop().assessmentsCompleted) {
               <p>
-                After you submit your assignment, you’ll return to
-                this workshop automatically. Your progress updates
-                when you return.
+                After you submit your assignment, you’ll return to this workshop automatically. Your
+                progress updates when you return.
               </p>
             }
-            <p>
-              {{ workshop().viewedPageIds.length }} /
-              {{ workshop().pageCount }} pages seen
-            </p>
+            <p>{{ workshop().viewedPageIds.length }} / {{ workshop().pageCount }} pages seen</p>
             <p>
               {{
                 workshop().assessmentsCompleted
@@ -186,14 +171,14 @@ import { Workshop } from '../models/workshop.models';
               }}
             </p>
             @if (workshop().status === 'completed') {
-              <p>
-                Workshop complete. Your available workshops have been
-                updated.
-              </p>
+              <p>Workshop complete. Your available workshops have been updated.</p>
+              <button mat-flat-button class="studio__action" [disabled]="busy()" (click)="finish.emit()">
+                Your learning →
+              </button>
             } @else {
               <p>
-                This workshop completes automatically once you have
-                seen every page and completed its assessments.
+                This workshop completes automatically once you have seen every page and completed its
+                assessments.
               </p>
             }
             @if (visitPending()) {
@@ -225,25 +210,47 @@ import { Workshop } from '../models/workshop.models';
       .reader {
         min-width: 0;
       }
-      .reader__level {
-        color: var(--accent);
-        font-size: 11px;
-        letter-spacing: 1.5px;
-      }
-      h2 {
-        font-size: clamp(26px, 3vw, 36px);
-        margin-bottom: 12px;
-      }
-      .reader > p {
+      .reader__crumbs {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+        font-size: 14px;
         color: var(--muted);
-        line-height: 1.7;
       }
-      .reader__workspace {
-        display: grid;
-        grid-template-columns: 280px minmax(0, 1fr);
-        gap: 28px;
-        margin-top: 28px;
-        align-items: start;
+      .reader__crumbs button:last-child {
+        margin-left: auto;
+      }
+      aside {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+      }
+      aside > span {
+        padding: 18px 18px 4px;
+        background: var(--panel);
+        border: var(--rule);
+        border-bottom: 0;
+        border-radius: var(--card-radius) var(--card-radius) 0 0;
+      }
+      aside h2 {
+        font-size: var(--card-title);
+        padding: 0 18px 16px;
+        background: var(--panel);
+        border-inline: var(--rule);
+      }
+      .studio__note {
+        margin-top: 16px;
+      }
+      .reader__lesson h1 {
+        margin: 10px 0 18px;
+      }
+      @container (max-width:880px) {
+        aside {
+          grid-column: 1;
+          grid-row: 2;
+        }
       }
       .reader__lesson {
         min-width: 0;
@@ -269,17 +276,13 @@ import { Workshop } from '../models/workshop.models';
         overflow-wrap: anywhere;
         text-align: left;
       }
-      @media (max-width: 850px) {
-        .reader__workspace {
-          grid-template-columns: 1fr;
-        }
-      }
+
       .reader__completion {
         display: grid;
         justify-items: start;
         gap: 12px;
         padding-top: 20px;
-        border-top: 1px solid var(--mat-sys-outline-variant);
+        border-top: var(--rule);
         margin-top: 1rem;
       }
       .reader__completion p {
@@ -294,18 +297,13 @@ import { Workshop } from '../models/workshop.models';
 })
 export class WorkshopReaderComponent {
   protected readonly blockClients: NgxEditorJsBlockClients = {
-    NgxEditorJs2BlockquotesComponent:
-      NgxEditorJs2BlockquotesClientComponent,
-    NgxEditorJs2CodemirrorComponent:
-      NgxEditorJs2CodemirrorClientComponent,
+    NgxEditorJs2BlockquotesComponent: NgxEditorJs2BlockquotesClientComponent,
+    NgxEditorJs2CodemirrorComponent: NgxEditorJs2CodemirrorClientComponent,
     NgxEditorJs2ImageComponent: NgxEditorJs2ImageClientComponent,
-    NgxEditorJs2MermaidjsComponent:
-      NgxEditorJs2MermaidjsClientComponent,
-    NgxEditorJs2MfeLoaderComponent:
-      NgxEditorJs2MfeLoaderClientComponent,
+    NgxEditorJs2MermaidjsComponent: NgxEditorJs2MermaidjsClientComponent,
+    NgxEditorJs2MfeLoaderComponent: NgxEditorJs2MfeLoaderClientComponent,
     NgxEditorJs2PanelComponent: NgxEditorJs2PanelClientComponent,
-    NgxEditorJs2PopQuizComponent:
-      NgxEditorJs2PopQuizClientComponent,
+    NgxEditorJs2PopQuizComponent: NgxEditorJs2PopQuizClientComponent,
   };
   readonly workshop = input.required<Workshop>();
   readonly assessmentUrl = input.required<string>();
@@ -323,42 +321,32 @@ export class WorkshopReaderComponent {
   readonly visitPending = input(false);
   readonly visitError = input('');
   readonly exit = output();
+  readonly roadmap = output();
+  readonly finish = output();
   readonly entries = computed(() =>
     this.workshop()
       .workshopDocuments.slice()
       .sort((a, b) => a.sortId - b.sortId)
   );
-  readonly pages = computed(() =>
-    this.entries().filter((p) => p.kind === 'PAGE')
-  );
-  readonly pageIndex = computed(() =>
-    this.pages().findIndex((p) => p._id === this.pageId())
-  );
-  readonly current = computed(
-    () => this.pages()[this.pageIndex()] ?? null
-  );
+  readonly pages = computed(() => this.entries().filter((p) => p.kind === 'PAGE'));
+  readonly pageIndex = computed(() => this.pages().findIndex((p) => p._id === this.pageId()));
+  readonly current = computed(() => this.pages()[this.pageIndex()] ?? null);
   readonly next = computed(
     () =>
       this.entries()
-        .slice(
-          this.entries().findIndex((e) => e._id === this.pageId()) + 1
-        )
+        .slice(this.entries().findIndex((e) => e._id === this.pageId()) + 1)
         .find(
           (e) =>
             e.kind !== 'ASSESSMENT_TEST' ||
             !e.resourceId ||
-            !this.workshop().completedAssessmentIds.includes(
-              e.resourceId
-            )
+            !this.workshop().completedAssessmentIds.includes(e.resourceId)
         ) ?? null
   );
   readonly nextUrl = computed(() => {
     const entry = this.next();
     return entry
       ? activityUrl(
-          entry.kind === 'CODING_LAB'
-            ? this.labUrl()
-            : this.assessmentUrl(),
+          entry.kind === 'CODING_LAB' ? this.labUrl() : this.assessmentUrl(),
           entry.kind === 'CODING_LAB' ? 'lab' : 'test',
           entry.resourceId
         )

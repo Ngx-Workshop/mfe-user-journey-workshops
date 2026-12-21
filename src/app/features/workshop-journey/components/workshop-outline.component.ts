@@ -1,29 +1,25 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { Workshop } from '../models/workshop.models';
+import { WorkshopProgressComponent } from './workshop-progress.component';
 import { activityUrl } from '../utils/activity-url';
 
 @Component({
   selector: 'ngx-workshop-outline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, NgxButton],
+  imports: [MatButtonModule, NgxButton, WorkshopProgressComponent],
   template: `
     <nav class="outline" aria-label="Workshop contents">
       <h3>In this workshop</h3>
+      <div class="outline__progress">
+        Lesson progress · {{ workshop().viewedPageIds.length }} / {{ workshop().pageCount }}
+        <ngx-workshop-progress [workshop]="workshop()" />
+      </div>
       @for (entry of entries(); track entry._id; let index = $index) {
         <div
           class="outline__entry"
-          [class.outline__entry--active]="
-            entry.kind === 'PAGE' && entry._id === pageId()
-          "
+          [class.outline__entry--active]="entry.kind === 'PAGE' && entry._id === pageId()"
         >
           <span class="outline__number">{{ index + 1 }}</span>
           <div>
@@ -34,24 +30,15 @@ import { activityUrl } from '../utils/activity-url';
                 motion="none"
                 surface="outline"
                 [disabled]="busy()"
-                [attr.aria-current]="
-                  entry._id === pageId() ? 'step' : null
-                "
+                [attr.aria-current]="entry._id === pageId() ? 'step' : null"
                 (click)="read.emit(entry._id)"
               >
                 {{ entry.name }}
               </button>
               <small
-                >Lesson ·
-                {{
-                  workshop().viewedPageIds.includes(entry._id)
-                    ? 'Seen'
-                    : 'To read'
-                }}</small
+                >Lesson · {{ workshop().viewedPageIds.includes(entry._id) ? 'Seen' : 'To read' }}</small
               >
-            } @else if (
-              entry.kind === 'ASSESSMENT_TEST' && example()
-            ) {
+            } @else if (entry.kind === 'ASSESSMENT_TEST' && example()) {
               <button
                 mat-button
                 ngxButton
@@ -64,11 +51,7 @@ import { activityUrl } from '../utils/activity-url';
               </button>
               <small
                 >Assessment ·
-                {{
-                  completed(entry.resourceId)
-                    ? 'Completed'
-                    : 'Check understanding'
-                }}</small
+                {{ completed(entry.resourceId) ? 'Completed' : 'Check understanding' }}</small
               >
             } @else {
               @if (url(entry); as href) {
@@ -83,11 +66,8 @@ import { activityUrl } from '../utils/activity-url';
                     motion="none"
                     surface="outline"
                     [href]="href"
-                    (click)="
-                      activity.emit({ url: href, event: $event })
-                    "
-                    >{{ entry.name
-                    }}<mat-icon>arrow_forward</mat-icon></a
+                    (click)="activity.emit({ url: href, event: $event })"
+                    >{{ entry.name }}<span aria-hidden="true"> ↗</span></a
                   >
                 }
               } @else {
@@ -98,12 +78,8 @@ import { activityUrl } from '../utils/activity-url';
                   entry.kind === 'CODING_LAB'
                     ? 'Coding lab · Optional practice'
                     : 'Assessment · ' +
-                      (completed(entry.resourceId)
-                        ? 'Completed'
-                        : 'Check understanding')
-                }}{{
-                  !entry.resourceId ? ' · Unavailable' : ''
-                }}</small
+                      (completed(entry.resourceId) ? 'Completed' : 'Check understanding')
+                }}{{ !entry.resourceId ? ' · Unavailable' : '' }}</small
               >
             }
           </div>
@@ -120,10 +96,14 @@ import { activityUrl } from '../utils/activity-url';
         min-width: 0;
       }
       .outline {
-        border: 1px solid var(--line);
-        border-radius: 16px;
+        border: var(--rule);
+        border-radius: 0 0 var(--card-radius) var(--card-radius);
         background: var(--panel);
-        padding: 20px 12px;
+        padding: 10px 12px;
+      }
+      .outline__progress {
+        padding: 0 10px;
+        font-size: 14px;
       }
       h3 {
         font-size: 14px;
@@ -133,8 +113,8 @@ import { activityUrl } from '../utils/activity-url';
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        border-radius: 12px;
-        padding: 10px 6px;
+        border-radius: var(--ngx-radius);
+        padding: 5px 6px;
       }
       .outline__entry--active {
         background: var(--primary-soft);
@@ -143,15 +123,17 @@ import { activityUrl } from '../utils/activity-url';
       .outline__number {
         padding-top: 10px;
         font-size: 12px;
-        color: var(--muted);
+        color: inherit;
       }
       .outline__entry > div {
         min-width: 0;
+        flex: 1;
       }
       .outline__entry button,
       .outline__entry a {
         height: auto;
         min-height: 40px;
+        max-width: 100%;
         text-align: left;
         white-space: normal;
         overflow-wrap: anywhere;
@@ -159,7 +141,7 @@ import { activityUrl } from '../utils/activity-url';
       small {
         display: block;
         margin: 0 12px;
-        color: var(--muted);
+        color: inherit;
         font-size: 11px;
         line-height: 1.6;
       }
@@ -182,15 +164,11 @@ export class WorkshopOutlineComponent {
       .sort((a, b) => a.sortId - b.sortId)
   );
   completed(id?: string) {
-    return (
-      !!id && this.workshop().completedAssessmentIds.includes(id)
-    );
+    return !!id && this.workshop().completedAssessmentIds.includes(id);
   }
   url(entry: Workshop['workshopDocuments'][number]) {
     return activityUrl(
-      entry.kind === 'CODING_LAB'
-        ? this.labUrl()
-        : this.assessmentUrl(),
+      entry.kind === 'CODING_LAB' ? this.labUrl() : this.assessmentUrl(),
       entry.kind === 'CODING_LAB' ? 'lab' : 'test',
       entry.resourceId
     );
