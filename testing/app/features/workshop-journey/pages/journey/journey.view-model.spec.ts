@@ -46,7 +46,8 @@ describe('Workshop activity continuity', () => {
     progress.sections[0].workshops = [
       {
         ...workshop,
-        viewedPageIds: ['page1'],
+        status: 'in-progress',
+        viewedPageIds: ['page1', 'page2'],
         workshopDocuments: [
           ...workshop.workshopDocuments,
           {
@@ -69,6 +70,13 @@ describe('Workshop activity continuity', () => {
       .flush({ name: 'Next lesson', html: '' });
     expect(vm.selectedId()).toBe('w1');
     expect(vm.pageId()).toBe('page2');
+    vm.seen('page2');
+    const revisit = http.expectOne(
+      '/api/user-metadata/workshop-progress/workshops/w1/pages/page2/seen'
+    );
+    expect(revisit.request.method).toBe('POST');
+    revisit.flush(progress);
+    expect(vm.selected()?.viewedPageIds).toEqual(['page1', 'page2']);
     const assessment = new URL(
       vm.assessmentUrl('angular', 'test/one'),
       'https://example.test'

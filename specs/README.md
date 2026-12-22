@@ -25,3 +25,5 @@ the largest folder number is not automatically the active feature.
 - [005-static-deployment-cleanup](005-static-deployment-cleanup/spec.md): Static deployment cleanup; helper tests, Actions rollout and live Nginx entrypoints verified.
 
 - [006 Workshop learning studio](006-workshop-designs/spec.md) — Implemented and verified locally.
+
+- [007 Dashboard resume](007-dashboard-resume/spec.md) · [Handoff](007-dashboard-resume/handoff.md)

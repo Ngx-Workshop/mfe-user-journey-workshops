@@ -85,3 +85,9 @@ Workshop assessment placement and resource links now use /take-assessment-test/s
 
 The [004 shared header](../specs/004-shared-journey-hero/handoff.md) was
 superseded in Workshops by the themed catalog masthead in 006.
+
+### Dashboard resume
+
+A rendered lesson in an active workshop sends the existing seen command on
+revisits too. The service records the latest visit and counts distinct page IDs
+for completion. Completed retakes and roadmap views remain read-only.

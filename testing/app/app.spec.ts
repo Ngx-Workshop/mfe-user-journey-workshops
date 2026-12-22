@@ -202,7 +202,9 @@ describe('Workshop journey', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Your learning');
-    element.querySelectorAll<HTMLButtonElement>('.journey__nav button')[2].click();
+    Array.from(element.querySelectorAll<HTMLButtonElement>('.journey__nav button'))
+      .find((button) => button.textContent?.trim() === 'Workshop library')!
+      .click();
     fixture.detectChanges();
     const titles = () =>
       Array.from(element.querySelectorAll('.section__row h4')).map((h) => h.textContent?.trim());

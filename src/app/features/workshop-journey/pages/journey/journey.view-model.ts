@@ -263,7 +263,8 @@ export class JourneyViewModel {
   }
   seen(pageId: string) {
     const workshop = this.selected();
-    if (workshop && !workshop.viewedPageIds.includes(pageId))
+    // Reopening an active lesson updates recency. Completed retakes stay read-only.
+    if (workshop && (workshop.status === 'in-progress' || !workshop.viewedPageIds.includes(pageId)))
       this.visits.next({ id: workshop._id, pageId });
   }
   open(id: string) {
