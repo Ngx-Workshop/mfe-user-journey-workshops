@@ -28,4 +28,4 @@ the largest folder number is not automatically the active feature.
 
 - [007 Dashboard resume](007-dashboard-resume/spec.md) · [Handoff](007-dashboard-resume/handoff.md)
 
-- [Entry assessments](008-entry-assessments/spec.md)
+- [Entry assessments](008-entry-assessments/spec.md) — [Library subject return verified locally](008-entry-assessments/handoff.md).

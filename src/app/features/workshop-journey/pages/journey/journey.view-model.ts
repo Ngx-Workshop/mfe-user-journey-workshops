@@ -187,6 +187,8 @@ export class JourneyViewModel {
       this.requestedWorkshop = params.get('workshop');
       this.requestedPage = params.get('page');
       if (!this.requestedWorkshop && this.selectedId()) this.close(false);
+      const subject = params.get('subject');
+      if (!this.requestedWorkshop && subject) this.show('library', subject);
       this.restoreSelection();
     };
     if (this.route) this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(restore);
@@ -365,7 +367,7 @@ export class JourneyViewModel {
     if (this.router)
       void this.router.navigate([], {
         relativeTo: this.route ?? undefined,
-        queryParams: { workshop, page },
+        queryParams: { workshop, page, subject: null },
         queryParamsHandling: 'merge',
       });
   }
@@ -401,7 +403,8 @@ export class JourneyViewModel {
     return this.activityUrl(
       '/take-assessment-test/subjects/' + encodeURIComponent(sectionId),
       params,
-      source
+      source,
+      sectionId
     );
   }
   labUrl(lab: string) {
@@ -409,12 +412,19 @@ export class JourneyViewModel {
     if (lab) params.set('launch', 'direct');
     return this.activityUrl('/coding-labs/explore', params);
   }
-  private activityUrl(path: string, params: URLSearchParams, workshop = this.selected()) {
+  private activityUrl(
+    path: string,
+    params: URLSearchParams,
+    workshop = this.selected(),
+    sectionId?: string
+  ) {
     const selection = new URLSearchParams();
     if (workshop) {
       selection.set('workshop', workshop._id);
       if (this.pageId()) selection.set('page', this.pageId());
       params.set('workshopName', workshop.name);
+    } else if (sectionId) {
+      selection.set('subject', sectionId);
     }
     params.set('returnTo', '/workshops/overview' + (selection.size ? '?' + selection.toString() : ''));
     return path + '?' + params.toString();

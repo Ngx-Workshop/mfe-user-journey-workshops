@@ -32,7 +32,7 @@ describe('Workshop journey', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Workshops');
     expect(element.textContent).not.toContain('First component');
     expect(element.querySelector('a')?.getAttribute('href')).toBe(
-      '/take-assessment-test/subjects/angular?returnTo=%2Fworkshops%2Foverview'
+      '/take-assessment-test/subjects/angular?returnTo=%2Fworkshops%2Foverview%3Fsubject%3Dangular'
     );
     expect(element.textContent).toContain('Start assessment test');
   });

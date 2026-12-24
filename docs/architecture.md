@@ -72,7 +72,7 @@ See [003 continuity](../specs/003-workshop-continuity/handoff.md). Workshop read
 `components/workshop-catalog.component.ts` owns typed catalog presentation; `workshop-section.component.ts` presents placement and ordered level groups. Scoped JourneyViewModel owns overview filter/search state. Completed workshop retake uses the reader GET, preserving server completion and unlocked levels. Local preview controls are absent from learner UI; development examples remain URL opt-in. No live progress reset or assessment-history deletion is performed.
 
 ### Automatic workshop return
-Workshop context now returns automatically on confirmed assignment submission: assessment finish or a completed coding-lab submit response. Return uses the validated workshop/page destination with replaceUrl. Save-only, failures and historical loads keep their current views; ordinary result navigation remains for assignments without workshop context. Workshop return reloads authoritative progress. Learner copy explains the automatic return.
+The current assessment result has an explicit Return to workshop action. Coding labs return automatically after a completed submission. Return uses the validated workshop/page destination with replaceUrl. Save-only, failures and historical loads keep their current views; ordinary result navigation remains for assignments without workshop context. Workshop return reloads authoritative progress. Learner copy explains the automatic return.
 
 ### Direct workshop assignment links
 Explicit resource links include `launch=direct`. After authoritative catalog/history loading, the scoped activity VM starts or resumes the exact eligible resource once, removes launch on internal navigation, and preserves returnTo/workshopName. Assessment completed references open saved results. Missing/locked resources and failed starts do not loop; explicit Refresh retries. This supersedes discovery-only entry for workshop assignment links. Ordinary discovery and placement remain available.
@@ -96,3 +96,7 @@ for completion. Completed retakes and roadmap views remain read-only.
 ## Entry assessments
 
 Section links use the optional `entryAssessmentId` from workshop progress for direct launch. Unconfigured subjects retain the general assessment route. Workshop checkpoints keep their own targets.
+
+### Library subject return
+
+The library includes the section ID in the assessment return path as `/workshops/overview?subject=<sectionId>`. It opens the library even when another workshop is active. The directory resolves the ID against the visible catalog and falls back to its first subject when the ID is absent from the catalog. Reader links retain workshop and page selection.

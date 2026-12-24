@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { JourneyViewModel } from '../../../../../../src/app/features/workshop-journey/pages/journey/journey.view-model';
+import { WorkshopJourneyComponent } from '../../../../../../src/app/features/workshop-journey/pages/journey/workshop-journey.component';
 import { activityUrl } from '../../../../../../src/app/features/workshop-journey/utils/activity-url';
 import {
   catalog,
@@ -47,6 +48,54 @@ describe('Workshop activity continuity', () => {
     );
     expect(url.searchParams.get('test')).toBe('entry-id');
     expect(url.searchParams.get('launch')).toBe('direct');
+    expect(url.searchParams.get('returnTo')).toBe('/workshops/overview?subject=angular');
+    const legacy = new URL(vm.assessmentUrl('go/one'), 'https://example.test');
+    expect(legacy.searchParams.get('returnTo')).toBe('/workshops/overview?subject=go%2Fone');
+    expect(legacy.searchParams.has('launch')).toBeFalse();
+  });
+
+  it('restores the library subject even when another workshop is in progress', () => {
+    const params = new BehaviorSubject(convertToParamMap({ subject: 'go-id' }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: params } },
+      ],
+    });
+    const fixture = TestBed.createComponent(WorkshopJourneyComponent);
+    const vm = fixture.componentInstance.vm;
+    const element = fixture.nativeElement as HTMLElement;
+    const selected = () =>
+      element.querySelector('ngx-workshop-directory button[aria-pressed="true"] b')?.textContent;
+    const http = TestBed.inject(HttpTestingController);
+    const progress = catalog();
+    const angular = progress.sections[0];
+    angular.workshops = [{ ...workshop, status: 'in-progress' }];
+    progress.sections.push({
+      ...angular,
+      sectionId: 'go-id',
+      title: 'GO',
+      workshops: [{ ...workshop, sectionId: 'go-id', _id: 'go-workshop', name: 'Intro to GO' }],
+    });
+    http.expectOne('/api/user-metadata/workshop-progress').flush(progress);
+    fixture.detectChanges();
+    expect(vm.learning()).toBeFalse();
+    expect(selected()).toBe('GO');
+    expect(element.textContent).toContain('Intro to GO');
+    expect(element.textContent).toContain('Start workshop');
+    expect(vm.selectedId()).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('ngx-workshop-directory button')!.click();
+    vm.refresh();
+    http.expectOne('/api/user-metadata/workshop-progress').flush(progress);
+    fixture.detectChanges();
+    expect(selected()).toBe('Angular');
+
+    params.next(convertToParamMap({ subject: 'removed' }));
+    fixture.detectChanges();
+    expect(selected()).toBe('Angular');
+    http.verify();
   });
   it('restores a returned lesson from server progress without starting another workshop', () => {
     const params = new BehaviorSubject(
