@@ -176,7 +176,9 @@ describe('Workshop design-system integration', () => {
         .not.toBeNull();
     }
     expect(host.querySelector('.cm-content')?.getAttribute('contenteditable')).toBe('false');
-    expect(host.textContent).toContain('Embedded component not enabled.');
+    const embed = host.querySelector('ngx-editor-js2-mfe-loader-client')!;
+    expect(embed.querySelector('[role="status"]')?.textContent).toContain('Embedded component unavailable.');
+    expect(embed.querySelector('iframe, button')).toBeNull();
     expect(host.textContent).toContain('Unsupported block');
     expect(host.textContent).not.toContain('Unsafe fallback must not render');
     expect(host.querySelector('ngx-editor-js2')).toBeNull();

@@ -10,7 +10,7 @@ The remote owns the learner dashboard, workshop library, roadmap, reader and act
 - `features/workshop-journey/pages/journey`: scoped VM, typed assessment control, current workshop/page, command streams and composition.
 - `features/workshop-journey/components`: typed reader inputs and user intent outputs.
 - `features/workshop-journey/utils`: error/block mapping. Workshop pages use the
-  read-only `@tmdjr/ngx-editor-js2` 21.0.11 viewer with its built-in clients and
+  read-only `@tmdjr/ngx-editor-js2` 21.1.0 viewer with its built-in clients and
   the seven shell-matched Blocks clients. Serialized blocks retain their
   identities, types, content and saved actions; legacy HTML is adapted to a
   paragraph block. Unknown types render the viewer's safe placeholder. Embedded

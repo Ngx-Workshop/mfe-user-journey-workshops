@@ -79,13 +79,13 @@ Builds can warn that the retained starter feature files are unused; they are no 
 Standalone example (no hosted sign-in needed): http://localhost:4201/?workshopExample=local
 
 ## Workshop page viewer
-Lesson pages use the `@tmdjr/ngx-editor-js2` 21.0.11 read-only viewer. Header and
+Lesson pages use the `@tmdjr/ngx-editor-js2` 21.1.0 read-only viewer. Header and
 Paragraph are built in; exact shell-matched Block clients cover blockquotes,
 CodeMirror, images, Mermaid, embedded MFEs, panels and pop quizzes. Unknown types
 show a safe unsupported-block placeholder. Empty pages show an explicit paragraph
 placeholder and malformed serialized blocks use the existing lesson error/retry
 state. The MFE client is registered without a resolver, so saved embeds show
-`Embedded component not enabled.` and cannot load arbitrary remotes. Enabling
+`Embedded component unavailable.` and cannot load arbitrary remotes. Enabling
 embeds requires an explicit allowlist keyed by the complete saved
 URL/remote-name/exposed-module tuple.
 
