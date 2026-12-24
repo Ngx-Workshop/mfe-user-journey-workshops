@@ -91,3 +91,8 @@ superseded in Workshops by the themed catalog masthead in 006.
 A rendered lesson in an active workshop sends the existing seen command on
 revisits too. The service records the latest visit and counts distinct page IDs
 for completion. Completed retakes and roadmap views remain read-only.
+
+
+## Entry assessments
+
+Section links use the optional `entryAssessmentId` from workshop progress for direct launch. Unconfigured subjects retain the general assessment route. Workshop checkpoints keep their own targets.

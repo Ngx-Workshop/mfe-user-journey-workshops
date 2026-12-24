@@ -95,7 +95,7 @@ export class JourneyViewModel {
   readonly overviewView = signal<'active' | 'completed'>('active');
   readonly search = signal('');
   readonly assessmentLinks = computed(() =>
-    Object.fromEntries(this.sections().map((s) => [s.sectionId, this.assessmentUrl(s.sectionId)]))
+    Object.fromEntries(this.sections().map((s) => [s.sectionId, this.assessmentUrl(s.sectionId, s.entryAssessmentId)]))
   );
   readonly sections = computed(() => this.catalog()?.sections ?? []);
   constructor() {

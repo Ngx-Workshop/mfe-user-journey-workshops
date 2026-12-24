@@ -27,3 +27,5 @@ the largest folder number is not automatically the active feature.
 - [006 Workshop learning studio](006-workshop-designs/spec.md) — Implemented and verified locally.
 
 - [007 Dashboard resume](007-dashboard-resume/spec.md) · [Handoff](007-dashboard-resume/handoff.md)
+
+- [Entry assessments](008-entry-assessments/spec.md)

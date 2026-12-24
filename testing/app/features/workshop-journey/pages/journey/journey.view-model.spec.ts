@@ -18,6 +18,36 @@ import {
 } from '../../../../../fixtures/workshop-catalog';
 
 describe('Workshop activity continuity', () => {
+  it('launches the configured entry test directly from the subject', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        JourneyViewModel,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    const vm = TestBed.inject(JourneyViewModel);
+    const progress = catalog();
+    const section = progress.sections[0];
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/user-metadata/workshop-progress')
+      .flush({
+        ...progress,
+        sections: [
+          {
+            ...section,
+            workshops: [],
+            entryAssessmentId: 'entry-id',
+          },
+        ],
+      });
+    const url = new URL(
+      vm.assessmentLinks()[section.sectionId],
+      'https://example.test'
+    );
+    expect(url.searchParams.get('test')).toBe('entry-id');
+    expect(url.searchParams.get('launch')).toBe('direct');
+  });
   it('restores a returned lesson from server progress without starting another workshop', () => {
     const params = new BehaviorSubject(
       convertToParamMap({ workshop: 'w1', page: 'page2' })
