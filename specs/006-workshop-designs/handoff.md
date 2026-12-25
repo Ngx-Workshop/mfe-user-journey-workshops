@@ -33,3 +33,13 @@ ordered levels. WorkshopReaderComponent keeps the editor registry, outline,
 navigation and render-to-visit lifecycle together. Their inline templates and
 styles account for the architecture size advisories. HTTP and navigation
 orchestration stay in the API, store and scoped view model.
+
+## Lesson footer cleanup
+
+The outline shows lesson progress and checkpoint status. The reader no longer
+repeats those details or return instructions below navigation. Save feedback,
+retry and the confirmed completion action remain available.
+
+All 35 browser tests passed with simulated HTTP responses, including the final
+lesson before a required checkpoint. Architecture and TypeScript checks passed.
+The isolated optimized build passed with external font inlining disabled.

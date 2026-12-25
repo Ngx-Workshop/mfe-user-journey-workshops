@@ -156,30 +156,11 @@ import { Workshop } from '../models/workshop.models';
             </div>
           }
           <div class="reader__completion" aria-live="polite">
-            @if (!example() && workshop().assessmentCount > 0 && !workshop().assessmentsCompleted) {
-              <p>
-                After you submit your assignment, you’ll return to this workshop automatically. Your
-                progress updates when you return.
-              </p>
-            }
-            <p>{{ workshop().viewedPageIds.length }} / {{ workshop().pageCount }} pages seen</p>
-            <p>
-              {{
-                workshop().assessmentsCompleted
-                  ? 'Assessments completed'
-                  : 'Complete the workshop assessments to finish'
-              }}
-            </p>
             @if (workshop().status === 'completed') {
               <p>Workshop complete. Your available workshops have been updated.</p>
               <button mat-flat-button class="studio__action" [disabled]="busy()" (click)="finish.emit()">
                 Your learning →
               </button>
-            } @else {
-              <p>
-                This workshop completes automatically once you have seen every page and completed its
-                assessments.
-              </p>
             }
             @if (visitPending()) {
               <p role="status">Saving page progress…</p>
@@ -277,7 +258,7 @@ import { Workshop } from '../models/workshop.models';
         text-align: left;
       }
 
-      .reader__completion {
+      .reader__completion:not(:empty) {
         display: grid;
         justify-items: start;
         gap: 12px;

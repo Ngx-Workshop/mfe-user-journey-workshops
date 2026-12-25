@@ -74,7 +74,7 @@ describe('Workshop journey', () => {
     expect(element.querySelector('ngx-editor-js2-viewer h2')?.textContent).toContain('Lesson content');
     expect(element.querySelector('input[type="checkbox"]')).toBeNull();
     expect(element.textContent).not.toContain('I have completed this workshop');
-    expect(element.textContent).toContain('0 / 1 pages seen');
+    expect(element.querySelector('.outline__progress')?.textContent).toContain('0 / 1');
     button('Retry saving progress').click();
     const completed = {
       ...started,
@@ -94,7 +94,7 @@ describe('Workshop journey', () => {
     };
     http.expectOne(`${base}/workshops/w1/pages/page1/seen`).flush(completed);
     fixture.detectChanges();
-    expect(element.textContent).toContain('1 / 1 pages seen');
+    expect(element.querySelector('.outline__progress')?.textContent).toContain('1 / 1');
     expect(element.textContent).toContain('Workshop complete.');
     http.expectNone(`${base}/workshops/w1/complete`);
   });
@@ -237,7 +237,7 @@ describe('Workshop journey', () => {
     fixture.detectChanges();
     expect(element.querySelector('ngx-workshop-reader')?.textContent).toContain('Finished foundations');
     expect(element.textContent).toContain('Workshop complete.');
-    expect(element.textContent).toContain('1 / 1 pages seen');
+    expect(element.querySelector('.outline__progress')?.textContent).toContain('1 / 1');
     http.expectNone((request) => request.method === 'POST');
     Array.from(element.querySelectorAll('button'))
       .find((b) => b.textContent?.includes('Back to workshops'))!
@@ -330,6 +330,40 @@ describe('Workshop journey', () => {
     expect(test.searchParams.get('test')).toBe('t/1');
     expect(test.searchParams.get('launch')).toBe('direct');
     http.expectNone(() => true);
+  });
+
+  it('shows progress only in the outline when the final lesson leads to a checkpoint', () => {
+    const fixture = render();
+    const data = catalog();
+    data.sections[0].workshops = [
+      {
+        ...workshop,
+        status: 'in-progress',
+        assessmentCount: 1,
+        assessmentsCompleted: false,
+        workshopDocuments: [
+          ...workshop.workshopDocuments,
+          { _id: 'test', kind: 'ASSESSMENT_TEST', name: 'Checkpoint', resourceId: 't1', sortId: 1 },
+        ],
+      },
+    ];
+    http.expectOne(base).flush(data);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLButtonElement>('.learning__actions button')!.click();
+    http.expectOne(base + '/workshops/w1/pages/page1').flush({ name: 'Getting started', html: '[]' });
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Saving page progress');
+    const section = data.sections[0];
+    const seen = { ...section.workshops[0], viewedPageIds: ['page1'] };
+    http.expectOne(base + '/workshops/w1/pages/page1/seen').flush({
+      ...data,
+      sections: [{ ...section, workshops: [seen] }],
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('.outline__progress')?.textContent).toContain('1 / 1');
+    expect(host.querySelector('.reader__navigation a')?.textContent).toContain('Continue: Checkpoint');
+    expect(host.querySelector('.reader__completion:not(:empty)')).toBeNull();
   });
 
   it('keeps the lesson return address when opening a practice lab from the reader', () => {
